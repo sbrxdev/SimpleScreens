@@ -158,7 +158,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <field name="itemTotal" from="(quantity?:0.0)*(unitAmount?:0.0)" align="right">
                     <default-field title="Cur Total"><display currency-unit-field="orderHeader.currencyUomId" also-hidden="false"/></default-field></field>
 
-                <field name="submitButton"><default-field title="Set Quantities"><submit/></default-field></field>
+                <field name="submitButton"><default-field title="Save Changes"><submit/></default-field></field>
             </form-list>
         </widgets></section>
     </widgets>
