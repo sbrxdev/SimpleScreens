@@ -28,6 +28,16 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
     </transition>
 
+    <transition name="setItemQuantities">
+        <service-call name="mantle.order.OrderServices.add#OrderProductQuantity" multi="true"
+                      in-map="context + [addToQuantity:false, requireInventory:false, quantity:0, customerPartyId:null]"/>
+        <actions><log message="Order ${orderId} setItemQuantities parameters: ${ec.web.requestParameters}"/></actions>
+        <default-response url="."/>
+    </transition>
+    <transition name="createItem">
+        <service-call name="mantle.order.OrderServices.create#OrderItem" in-map="context + [itemDescription: description, unitAmount: Double.parseDouble(calcPrice) * Double.parseDouble(discountPercentage) / 100]"/>
+        <default-response url="."/>
+    </transition>
     <actions>
         <entity-find-one entity-name="mantle.order.OrderHeader" value-field="orderHeader"/>
 
@@ -121,7 +131,7 @@ along with this software (see the LICENSE.md file). If not, see
         </form-single>
 
         <section name="QuickItemSection" condition="productInfoList"><widgets>
-            <form-list name="QuickItemList" list="productInfoList" multi="true" transition="setItemQuantities">
+            <form-list name="QuickItemList" list="productInfoList" multi="false" transition="setItemQuantities">
                 <row-actions>
                     <service-call name="mantle.product.PriceServices.get#ProductPrice" out-map="priceOut"
                             in-map="[productId:productId, priceUomId:orderHeader.currencyUomId,
@@ -152,8 +162,49 @@ along with this software (see the LICENSE.md file). If not, see
                     <default-field title="Cur Qty"><display also-hidden="false"/></default-field></field>
                 <field name="itemTotal" from="(quantity?:0.0)*(unitAmount?:0.0)" align="right">
                     <default-field title="Cur Total"><display currency-unit-field="orderHeader.currencyUomId" also-hidden="false"/></default-field></field>
-                <field name="Actions" align="right"><header-field title="Actions" show-order-by="false"/><default-field>
-                    <link link-type="button" url="." text="Add Discount"></link></default-field></field>
+                <field name="Actions" align="right"><header-field title="Actions" show-order-by="false"/>
+                    <conditional-field condition="itemQuantity &gt; 0">
+                        <container-dialog id="AddDiscountDialog" button-text="Add discount">
+                            <form-single name="CreateProductDiscount" transition="createItem">
+                                <field name="orderId"><default-field><display/></default-field></field>
+                                <field name="productId"><default-field><hidden/></default-field></field>
+                                <field name="calcPrice"><default-field><hidden/></default-field></field>
+                                <field name="requireInventory"><default-field><hidden default-value="false"/></default-field></field>
+                                <field name="orderPartSeqId"><default-field><display/></default-field></field>
+
+                                <field name="productName"><default-field title="Parent Item"><display/></default-field></field>
+                                <field name="itemTypeEnumId"><default-field title="Item Type">
+                                    <drop-down no-current-selected-key="">
+                                        <entity-options key="${enumId}" text="${description}">
+                                            <entity-find entity-name="moqui.basic.EnumAndGroup" list="itemTypeEnumList">
+                                                <econdition field-name="enumId" from="['ItemDiscountAppease','ItemDiscount','ItemSupplierDiscount']"/>
+                                                <order-by field-name="description"/>
+                                            </entity-find>
+                                        </entity-options>
+                                    </drop-down>
+                                </default-field></field>
+                                <field name="description"><default-field title="Description"><text-line size="60" default-value=""/></default-field></field>
+                                <field name="quantity"><default-field><text-line size="8" default-value=""/></default-field></field>
+                                <field name="discountPercentage">
+                                    <default-field title="Discount">
+                                        <drop-down no-current-selected-key=" ">
+                                            <option key="5" text="5%"/>
+                                            <option key="10" text="10%"/>
+                                            <option key="15" text="15%"/>
+                                            <option key="20" text="20%"/>
+                                            <option key="25" text="25%"/>
+                                            <option key="30" text="30%"/>
+                                            <option key="35" text="35%"/>
+                                            <option key="50" text="50%"/>
+                                        </drop-down>
+                                    </default-field>
+                                </field>
+
+                                <field name="submitButton"><default-field title="Add"><submit/></default-field></field>
+                                </form-single>
+                            </container-dialog>
+                        </conditional-field>
+                </field>
 
                 <field name="submitButton"><default-field title="Save Changes"><submit/></default-field></field>
             </form-list>
