@@ -208,10 +208,26 @@ along with this software (see the LICENSE.md file). If not, see
                     <link url="approveOrder" text="Approve" link-type="hidden-form" style="btn-success"
                             condition="ec.user.hasPermission('ORDER_APPROVE') &amp;&amp; !approveWarnings"/>
                     <container-dialog id="ApproveOrderDialog" button-text="Approve Warnings" condition="approveWarnings" type="success">
-                        <section-iterate name="ApproveWarningsSection" list="approveWarnings" entry="approveWarning"><widgets>
-                            <label text="${approveWarning}" type="p"/></widgets></section-iterate>
-                        <link url="approveOrder" text="Approve Order Anyway" link-type="hidden-form"
-                                condition="ec.user.hasPermission('ORDER_APPROVE')"/>
+                        <!-- FORM LIST INSIDE THE POP-UP -->
+<!--                            <list name="ApproveWarningsSection" list="approveWarnings" entry="approveWarning"><widgets>-->
+<!--                                <label text="${approveWarning}" type="p"/></widgets></list>-->
+<!--                            <link url="approveOrder" text="Approve Order Anyway" link-type="hidden-form"-->
+<!--                                    condition="ec.user.hasPermission('ORDER_APPROVE')"/>-->
+
+                            <form-list name="ApproveWarningsForm" list="approveWarnings" list-entry="approveWarning" transition="approveOrder">
+                                <field name="warning">
+                                    <conditional-field condition="approveWarning.substring(0,4).compareTo('Part')==0">
+<!--                                        <check>${approveWarning}</check>-->
+                                        <label text="${approveWarning}" type="input type='checkbox'"/>
+                                    </conditional-field>
+                                    <default-field>
+                                        <label text="${approveWarning}" type="p"/>
+                                    </default-field>
+                                </field>
+
+                                <field name="submitButton"><default-field title="Set Quantities"><submit/></default-field></field>
+                            </form-list>
+                        <!-- FORM LIST INSIDE THE POP-UP -->
                     </container-dialog>
                 </widgets></section>
 
