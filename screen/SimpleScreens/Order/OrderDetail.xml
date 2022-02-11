@@ -45,7 +45,10 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/></transition>
     <transition name="placeOrder"><service-call name="mantle.order.OrderServices.place#Order" in-map="context + [requireInventory:false]"/>
         <default-response url="."/></transition>
-    <transition name="approveOrder"><service-call name="mantle.order.OrderServices.approve#Order"/>
+    <transition name="approveOrder"><service-call name="mantle.order.OrderServices.update#OrderStatus" out-map="context" in-map="[orderId: orderId, statusId:'OrderApproved', approvedDate:ec.user.nowTimestamp]"/>
+        <actions>
+            <log message="FORM CONTENT \n\n Context: ${context}  \n\n"/>
+        </actions>
         <default-response url="."/></transition>
     <transition name="sendOrder"><service-call name="mantle.order.OrderServices.update#OrderStatus" in-map="[orderId:orderId, orderPartSeqId:orderPartSeqId, statusId:'OrderSent']"/>
         <default-response url="."/></transition>
@@ -214,20 +217,33 @@ along with this software (see the LICENSE.md file). If not, see
 <!--                            <link url="approveOrder" text="Approve Order Anyway" link-type="hidden-form"-->
 <!--                                    condition="ec.user.hasPermission('ORDER_APPROVE')"/>-->
 
-                            <form-list name="ApproveWarningsForm" list="approveWarnings" list-entry="approveWarning" transition="approveOrder">
-                                <field name="warning">
-                                    <conditional-field condition="approveWarning.substring(0,4).compareTo('Part')==0">
+                        <form-list name="ApproveWarningsForm" list="approveWarnings" list-entry="approveWarning" multi="true">
+                            <field name="warning">
+                                <conditional-field condition="approveWarning?.substring(0,4)?.compareTo('Part')==0">
 <!--                                        <check>${approveWarning}</check>-->
-                                        <label text="${approveWarning}" type="input type='checkbox'"/>
-                                    </conditional-field>
-                                    <default-field>
-                                        <label text="${approveWarning}" type="p"/>
-                                    </default-field>
-                                </field>
+                                    <label text="       ${approveWarning}" type="input type='checkbox' name='cbox'"/>
+                                </conditional-field>
+                                <default-field>
+                                    <label text="${approveWarning}" type="p"/>
+                                </default-field>
+                            </field>
+                        </form-list>
 
-                                <field name="submitButton"><default-field title="Set Quantities"><submit/></default-field></field>
-                            </form-list>
-                        <!-- FORM LIST INSIDE THE POP-UP -->
+
+                        <form-single name="ApproveOrder" transition="approveOrder">
+                            <hidden-parameters>
+                                <parameter name="orderId"/>
+                            </hidden-parameters>
+                            <field name="submitButton" condition="ec.user.hasPermission('ORDER_APPROVE')">
+                                <default-field title=" "><link url="approveOrder" text="Approve Order Anyway" link-type="hidden-form"
+                                                      condition="ec.user.hasPermission('ORDER_APPROVE')"/>
+                                </default-field>
+                            </field>
+                        </form-single>
+
+<!--                            <link url="approveOrder" text="Approve Order Anyway" link-type="hidden-form"-->
+<!--                                                            condition="ec.user.hasPermission('ORDER_APPROVE')"/>-->
+                    <!-- FORM LIST INSIDE THE POP-UP -->
                     </container-dialog>
                 </widgets></section>
 
