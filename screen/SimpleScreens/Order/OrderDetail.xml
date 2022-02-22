@@ -227,12 +227,12 @@ along with this software (see the LICENSE.md file). If not, see
                                         alert(enabled);
                                       }
 
-                                  }
+                                  };
                                   checkButtonEnable();
                                 </script>
                              ]]>
                         </text>
-                        <text type="vuet" location="component://SimpleScreens/template/order/OrderDetailScript.qvt.ftl" template="false"/>
+                        <text type="vuet" location="component://SimpleScreens/template/order/OrderDetailScript.qvt.ftl"/>
                         </render-mode>
 
 
