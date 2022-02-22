@@ -240,7 +240,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="warning">
                                 <conditional-field condition="approveWarning?.substring(0,4)?.compareTo('Part')==0">
 <!--                                        <check>${approveWarning}</check>-->
-                                    <label text="       ${approveWarning}" type="input type='checkbox' name='cbox' onchange='checkButtonEnable()'"/>
+                                    <label text="       ${approveWarning}" type="input type='checkbox' name='cbox' onchange='window.checkButtonEnable()'"/>
                                 </conditional-field>
                                 <default-field>
                                     <label text="${approveWarning}" type="p"/>

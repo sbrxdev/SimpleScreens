@@ -1,18 +1,13 @@
 <script type="text/javascript">
-    function checkButtonEnable() {
+    // Assign method to the window so its not lost when script is unloaded.
+    window.checkButtonEnable = function() {
         var enabled = true;
         checkboxes = document.getElementsByName('cbox');
-        for(var i=0; i&lt;checkboxes.length;i++){
+        for (var i=0; i&lt;checkboxes.length;i++) {
             enabled = enabled &&  checkboxes[i].checked;
         }
-        if (enabled===true){
-            document.getElementById('ApproveOrder_submitButton_button').disabled = false;
-            alert(enabled);
-        }else{
-            document.getElementById('ApproveOrder_submitButton_button').disabled = true;
-            alert(enabled);
-        }
-
+        document.getElementById('ApproveOrder_submitButton_button').disabled = !enabled;
+        alert(enabled);
     }
-    checkButtonEnable();
+    window.checkButtonEnable();
 </script>
