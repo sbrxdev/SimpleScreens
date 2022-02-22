@@ -1,6 +1,6 @@
 <script type="text/javascript">
     // Assign method to the window so its not lost when script is unloaded.
-    window.checkButtonEnable = function() {
+    window.ImportantWarningsOverridenBeforeApproval = function() {
         var enabled = true;
         checkboxes = document.getElementsByName('cbox');
         for (var i=0; i&lt;checkboxes.length;i++) {
@@ -9,5 +9,5 @@
         document.getElementById('ApproveOrder_submitButton_button').disabled = !enabled;
         alert(enabled);
     }
-    window.checkButtonEnable();
+    window.ImportantWarningsOverridenBeforeApproval();
 </script>

@@ -211,28 +211,8 @@ along with this software (see the LICENSE.md file). If not, see
                     <link url="approveOrder" text="Approve" link-type="hidden-form" style="btn-success"
                             condition="ec.user.hasPermission('ORDER_APPROVE') &amp;&amp; !approveWarnings"/>
                     <container-dialog id="ApproveOrderDialog" button-text="Approve Warnings" condition="approveWarnings" type="success">
-                        <render-mode><text type="html"><![CDATA[
-                                <script type = "text/javascript">
-                                function checkButtonEnable() {
-                                      var enabled = true;
-                                      checkboxes = document.getElementsByName('cbox');
-                                      for(var i=0; i<checkboxes.length;i++){
-                                        enabled = enabled &&  checkboxes[i].checked;
-                                      }
-                                      if (enabled===true){
-                                          document.getElementById('ApproveOrder_submitButton_button').disabled = false;
-                                          alert(enabled);
-                                      }else{
-                                        document.getElementById('ApproveOrder_submitButton_button').disabled = true;
-                                        alert(enabled);
-                                      }
-
-                                  };
-                                  checkButtonEnable();
-                                </script>
-                             ]]>
-                        </text>
-                        <text type="vuet" location="component://SimpleScreens/template/order/OrderDetailScript.qvt.ftl"/>
+                        <render-mode>
+                        <text type="vuet" location="component://SimpleScreens/template/order/OrderDetailApproveWarningsScript.qvt.ftl"/>
                         </render-mode>
 
 
@@ -240,7 +220,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="warning">
                                 <conditional-field condition="approveWarning?.substring(0,4)?.compareTo('Part')==0">
 <!--                                        <check>${approveWarning}</check>-->
-                                    <label text="       ${approveWarning}" type="input type='checkbox' name='cbox' onchange='window.checkButtonEnable()'"/>
+                                    <label text="       ${approveWarning}" type="input type='checkbox' name='cbox' onchange='window.ImportantWarningsOverridenBeforeApproval()'"/>
                                 </conditional-field>
                                 <default-field>
                                     <label text="${approveWarning}" type="p"/>
