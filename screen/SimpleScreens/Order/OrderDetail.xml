@@ -212,38 +212,41 @@ along with this software (see the LICENSE.md file). If not, see
                             condition="ec.user.hasPermission('ORDER_APPROVE') &amp;&amp; !approveWarnings"/>
                     <container-dialog id="ApproveOrderDialog" button-text="Approve Warnings" condition="approveWarnings" type="success">
                         <render-mode>
-                            <text type="html">
-                                <script type="text/javascript"><![CDATA[
+                            <text type="html"><![CDATA[
+                                <script type="text/javascript">
                                     /* Assign method to the window so its not lost when script is unloaded.*/
-                                    ImportantWarningsOverriddenBeforeApproval() {
+                                    function ImportantWarningsOverriddenBeforeApproval() {
                                     var enabled = true;
                                     checkboxes = document.getElementsByName('cbox');
-                                    for (var i=0; i&lt;checkboxes.length;i++) {
-                                    enabled = enabled &amp;&amp;  checkboxes[i].checked;
+                                    for (var i=0; i<checkboxes.length;i++) {
+                                    enabled = enabled && checkboxes[i].checked;
                                     }
                                     document.getElementById('ApproveOrder_submitButton_button').disabled = !enabled;
                                     /*alert(enabled);*/
                                     }
-                                    ImportantWarningsOverriddenBeforeApproval();]]>
-                                </script>
+                                </script>]]>
                             </text>
                             <text type="vuet,qvt" location="component://SimpleScreens/template/order/OrderDetailApproveWarningsScript.qvt.ftl"/>
                         </render-mode>
+                        
 
-
-                        <form-list name="ApproveWarningsForm" list="approveWarnings" list-entry="approveWarning" multi="true">
-                            <field name="warning">
-                                <conditional-field condition="approveWarning?.substring(0,4)?.compareTo('Part')==0">
-<!--                                        <check>${approveWarning}</check>-->
-                                    <label text="       ${approveWarning}" type="input type='checkbox' name='cbox' onchange='window.ImportantWarningsOverriddenBeforeApproval()'"/>
-                                </conditional-field>
-                                <default-field>
-                                    <label text="${approveWarning}" type="p"/>
-                                </default-field>
-                            </field>
-                        </form-list>
-
-                        <!-- TODO USE SECTION ITERATE AND RENDER MODE FOR DIFFERENT CBOX SYNTAX ON HTML -->
+                        <section-iterate name="ApproveOrderDialog" list="approveWarnings" entry="approveWarning" condition="approveWarning?.substring(0,4)?.compareTo('Part')==0">
+                            <widgets>
+                               <render-mode>
+                                   <!-- Checkbox with onchange="WarningsOverriddenBeforeApprove-->
+                                   <text type="html"><![CDATA[
+                                       <input type='checkbox' name='cbox' onchange='ImportantWarningsOverriddenBeforeApproval()'>  ${approveWarning} </input>
+                                   ]]></text>
+                                    <!--  Checkbox with onchange="window.WarningsOverriddenBeforeApprove"-->
+                                   <text type="vuet,qvt"><![CDATA[
+                                       <input type='checkbox' name='cbox' onchange='window.ImportantWarningsOverriddenBeforeApproval()'>  ${approveWarning} </input>
+                                   ]]></text>
+                               </render-mode>
+                            </widgets>
+                            <fail-widgets>
+                                <label type="p" text="${approveWarning}"/>
+                            </fail-widgets>
+                        </section-iterate>
 
 
                         <form-single name="ApproveOrder" transition="approveOrder">
@@ -259,7 +262,7 @@ along with this software (see the LICENSE.md file). If not, see
 
                         <render-mode>
                             <text type="html"><![CDATA[
-                                <script type="text/javascript">ImportantWarningsOverriddenBeforeApprove()</script>
+                                <script type="text/javascript">ImportantWarningsOverriddenBeforeApproval();</script>
                             ]]></text>
                         </render-mode>
 
