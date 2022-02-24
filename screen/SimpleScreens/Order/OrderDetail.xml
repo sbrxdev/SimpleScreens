@@ -48,7 +48,8 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="approveOrder"><service-call name="mantle.order.OrderServices.approve#Order"/>
         <actions>
             <service-call name="mantle.order.OrderInfoServices.check#OrderPreApprove" in-map="[orderId:orderId]" out-map="context"/>
-            <log message="ORDER ${orderId} APPROVED BY ${ec.user.userId} DESPITE ${context.approveWarnings.findAll {(it.substring(0,4)?.compareTo('Part')==0)}}"/>
+            <log message="On order ${orderId} - ${ec.user.userId} bypassed: \n
+                ${context.approveWarnings.findAll {(it.substring(0,4)?.compareTo('Part')==0)}}"/>
         </actions>
         <default-response url="."/></transition>
     <transition name="sendOrder"><service-call name="mantle.order.OrderServices.update#OrderStatus" in-map="[orderId:orderId, orderPartSeqId:orderPartSeqId, statusId:'OrderSent']"/>
