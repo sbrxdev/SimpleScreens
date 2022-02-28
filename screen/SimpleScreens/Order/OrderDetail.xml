@@ -215,7 +215,6 @@ along with this software (see the LICENSE.md file). If not, see
                         <render-mode>
                             <text type="html"><![CDATA[
                                 <script type="text/javascript">
-                                    /* Assign method to the window so its not lost when script is unloaded.*/
                                     function ImportantWarningsOverriddenBeforeApproval() {
                                     var enabled = true;
                                     checkboxes = document.getElementsByName('cbox');
@@ -223,14 +222,13 @@ along with this software (see the LICENSE.md file). If not, see
                                     enabled = enabled && checkboxes[i].checked;
                                     }
                                     document.getElementById('ApproveOrder_submitButton_button').disabled = !enabled;
-                                    /*alert(enabled);*/
                                     }
                                 </script>]]>
                             </text>
                             <text type="vuet,qvt" location="component://SimpleScreens/template/order/OrderDetailApproveWarningsScript.qvt.ftl"/>
                         </render-mode>
 
-
+                        <!-- TODO SEPARATE IN TWO DIFFERENT SECTION-ITERATE, ONE FOR approveWarnings AND ANOTHER FOR importantApproveWarnings -->
                         <section-iterate name="ApproveOrderDialog" list="approveWarnings" entry="approveWarning" condition="approveWarning?.substring(0,4)?.compareTo('Part')==0">
                             <widgets>
                                <render-mode>
