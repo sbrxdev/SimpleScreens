@@ -153,9 +153,9 @@ along with this software (see the LICENSE.md file). If not, see
                         <then>
                             <script>importantApproveWarnings.add(ec.resource.expand('OrderApproveNewCustomer', null))</script>
                         </then>
-                    <else>
-                        <script>approveWarnings.add(ec.resource.expand('OrderApproveNewCustomer', null))</script>
-                    </else>
+                        <else>
+                            <script>approveWarnings.add(ec.resource.expand('OrderApproveNewCustomer', null))</script>
+                        </else>
                     </if>
                 </if>
 

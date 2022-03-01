@@ -227,24 +227,24 @@ along with this software (see the LICENSE.md file). If not, see
                             </text>
                             <text type="vuet,qvt" location="component://SimpleScreens/template/order/OrderDetailApproveWarningsScript.qvt.ftl"/>
                         </render-mode>
-
-                        <!-- TODO SEPARATE IN TWO DIFFERENT SECTION-ITERATE, ONE FOR approveWarnings AND ANOTHER FOR importantApproveWarnings -->
-                        <section-iterate name="ApproveOrderDialog" list="approveWarnings" entry="approveWarning" condition="approveWarning?.substring(0,4)?.compareTo('Part')==0">
+                        <section-iterate name="ApproveOrderDialog" list="approveWarnings" entry="approveWarning">
                             <widgets>
-                               <render-mode>
-                                   <!-- Checkbox with onchange="WarningsOverriddenBeforeApprove-->
-                                   <text type="html"><![CDATA[
-                                       <input type='checkbox' name='cbox' onchange='ImportantWarningsOverriddenBeforeApproval()'>  ${approveWarning} </input>
+                                <label type="p" text="${approveWarning}"/>
+                            </widgets>
+                        </section-iterate>
+                        <section-iterate name="ApproveOrderImportantWarnings" list="importantApproveWarnings" entry="importantWarning">
+                            <widgets>
+                                <render-mode>
+                                    <!-- Checkbox with onchange="WarningsOverriddenBeforeApprove-->
+                                    <text type="html"><![CDATA[
+                                       <input type='checkbox' name='cbox' onchange='ImportantWarningsOverriddenBeforeApproval()'>  ${importantWarning} </input></br>
                                    ]]></text>
                                     <!--  Checkbox with onchange="window.WarningsOverriddenBeforeApprove"-->
-                                   <text type="vuet,qvt"><![CDATA[
-                                       <input type='checkbox' name='cbox' onchange='window.ImportantWarningsOverriddenBeforeApproval()'>  ${approveWarning} </input>
+                                    <text type="vuet,qvt"><![CDATA[
+                                       <input type='checkbox' name='cbox' onchange='window.ImportantWarningsOverriddenBeforeApproval()'>  ${importantWarning} </input></br>
                                    ]]></text>
-                               </render-mode>
+                                </render-mode>
                             </widgets>
-                            <fail-widgets>
-                                <label type="p" text="${approveWarning}"/>
-                            </fail-widgets>
                         </section-iterate>
 
 
