@@ -635,8 +635,23 @@ along with this software (see the LICENSE.md file). If not, see
                         <set field="availableToPromiseTotal" from="atpList[0].availableToPromiseTotal"/>
                         <if condition="!availableToPromiseTotal"><continue/></if><!-- if null or zero ATP -->
                         <set field="curLimit" from="(quantity + availableToPromiseTotal) * (bdPercAvailInv/100.0)"/>
-                        <if condition="quantity &gt; curLimit"><script>approveWarnings.add(ec.resource.expand(
-                            'Item ${orderItem.orderItemSeqId} has ${ec.l10n.format(quantity, "0.##")} which is greater than ${bdPercAvailInv}% of available inventory (${ec.l10n.format(availableToPromiseTotal, "0.##")})', null))</script></if>
+                        <if condition="quantity &gt; curLimit">
+                            <entity-find-one entity-name="Enumeration" value-field="SettingTypeEnum">
+                                <field-map field-name="enumId" value="PsstOrdApprovePercAvailInv"/>
+                            </entity-find-one>
+                            <!-- check if the warning is important or not (prefix ALRT in description) -->
+                            <if condition="SettingTypeEnum.description.substring(0,4).equals('ALRT')">
+                                <then>
+                                    <script>importantApproveWarnings.add(ec.resource.expand(
+                                        'Item ${orderItem.orderItemSeqId} has ${ec.l10n.format(quantity, "0.##")} which is greater than ${bdPercAvailInv}% of available inventory (${ec.l10n.format(availableToPromiseTotal, "0.##")})', null))</script>
+                                </then>
+                                <else>
+                                    <script>approveWarnings.add(ec.resource.expand(
+                                        'Item ${orderItem.orderItemSeqId} has ${ec.l10n.format(quantity, "0.##")} which is greater than ${bdPercAvailInv}% of available inventory (${ec.l10n.format(availableToPromiseTotal, "0.##")})', null))</script>
+                                </else>
+                            </if>
+
+                        </if>
                     </iterate>
                 </if>
 
@@ -661,7 +676,19 @@ along with this software (see the LICENSE.md file). If not, see
                             <select-field field-name="productId,quantity"/>
                         </entity-find>
                         <iterate list="nearItemList" entry="nearItem">
-                            <script>approveWarnings.add(ec.resource.expand('OrderApproveNearOrder', null))</script></iterate>
+                            <entity-find-one entity-name="Enumeration" value-field="SettingTypeEnum">
+                                <field-map field-name="enumId" value="PsstOrdApproveSimilar"/>
+                            </entity-find-one>
+                            <!-- check if the warning is important or not (prefix ALRT in description) -->
+                            <if condition="SettingTypeEnum.description.substring(0,4).equals('ALRT')">
+                                <then>
+                                    <script>importantApproveWarnings.add(ec.resource.expand('OrderApproveNearOrder', null))</script>
+                                </then>
+                                <else>
+                                    <script>approveWarnings.add(ec.resource.expand('OrderApproveNearOrder', null))</script>
+                                </else>
+                            </if>
+                        </iterate>
                     </iterate>
                 </if>
 
@@ -683,10 +710,38 @@ along with this software (see the LICENSE.md file). If not, see
                                 customerPartyId:customerPartyId, priceTypeEnumId:'PptMaximum']"/>
                         <set field="maxPrice" from="maxOut.price"/>
 
-                        <if condition="minPrice &amp;&amp; unitAmount &lt; minPrice"><script>approveWarnings.add(ec.resource.expand(
-                            'Item ${orderItem.orderItemSeqId} price ${ec.l10n.format(unitAmount, "0.00")} is less than minimum price ${ec.l10n.format(minPrice, "0.00")} for product ${orderItem.productId}', null))</script></if>
-                        <if condition="maxPrice &amp;&amp; unitAmount &gt; maxPrice"><script>approveWarnings.add(ec.resource.expand(
-                            'Item ${orderItem.orderItemSeqId} price ${ec.l10n.format(unitAmount, "0.00")} is greater than maximum price ${ec.l10n.format(maxPrice, "0.00")} for product ${orderItem.productId}', null))</script></if>
+                        <if condition="minPrice &amp;&amp; unitAmount &lt; minPrice">
+                            <entity-find-one entity-name="Enumeration" value-field="SettingTypeEnum">
+                                <field-map field-name="enumId" value="PsstOrdApprovePriceMinMax"/>
+                            </entity-find-one>
+                            <!-- check if the warning is important or not (prefix ALRT in description) -->
+                            <if condition="SettingTypeEnum.description.substring(0,4).equals('ALRT')">
+                                <then>
+                                    <script>importantApproveWarnings.add(ec.resource.expand(
+                                        'Item ${orderItem.orderItemSeqId} price ${ec.l10n.format(unitAmount, "0.00")} is less than minimum price ${ec.l10n.format(minPrice, "0.00")} for product ${orderItem.productId}', null))</script>
+                                </then>
+                                <else>
+                                    <script>approveWarnings.add(ec.resource.expand(
+                                        'Item ${orderItem.orderItemSeqId} price ${ec.l10n.format(unitAmount, "0.00")} is less than minimum price ${ec.l10n.format(minPrice, "0.00")} for product ${orderItem.productId}', null))</script>
+                                </else>
+                            </if>
+                        </if>
+                        <if condition="maxPrice &amp;&amp; unitAmount &gt; maxPrice">
+                            <entity-find-one entity-name="Enumeration" value-field="SettingTypeEnum">
+                                <field-map field-name="enumId" value="PsstOrdApprovePriceMinMax"/>
+                            </entity-find-one>
+                            <!-- check if the warning is important or not (prefix ALRT in description) -->
+                            <if condition="SettingTypeEnum.description.substring(0,4).equals('ALRT')">
+                                <then>
+                                    <script>importantApproveWarnings.add(ec.resource.expand(
+                                        'Item ${orderItem.orderItemSeqId} price ${ec.l10n.format(unitAmount, "0.00")} is greater than maximum price ${ec.l10n.format(maxPrice, "0.00")} for product ${orderItem.productId}', null))</script>
+                                </then>
+                                <else>
+                                    <script>approveWarnings.add(ec.resource.expand(
+                                        'Item ${orderItem.orderItemSeqId} price ${ec.l10n.format(unitAmount, "0.00")} is greater than maximum price ${ec.l10n.format(maxPrice, "0.00")} for product ${orderItem.productId}', null))</script>
+                                </else>
+                            </if>
+                        </if>
                     </iterate>
                 </if>
             </then><else>
