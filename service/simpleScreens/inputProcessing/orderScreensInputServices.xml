@@ -269,8 +269,20 @@ along with this software (see the LICENSE.md file). If not, see
                             <if condition="combinedCustName?.trim()?.toLowerCase() != combinedPmPersonName?.trim()?.toLowerCase() &amp;&amp;
                                     (paymentMethod.firstNameOnAccount?.trim()?.toLowerCase() != customerParty.firstName?.trim()?.toLowerCase() ||
                                         paymentMethod.lastNameOnAccount?.trim()?.toLowerCase() != customerParty.lastName?.trim()?.toLowerCase())">
-                                <script>approveWarnings.add(ec.resource.expand(
-                                    'Name on payment method ${combinedPmPersonName} does not match customer name ${combinedCustName}', null))</script>
+                                <entity-find-one entity-name="Enumeration" value-field="SettingTypeEnum">
+                                    <field-map field-name="enumId" value="PsstOrdApprovePayMethNameDiff"/>
+                                </entity-find-one>
+                                <!-- check if the warning is important or not (prefix ALRT in description) -->
+                                <if condition="SettingTypeEnum.description.substring(0,4).equals('ALRT')">
+                                    <then>
+                                        <script>importantApproveWarnings.add(ec.resource.expand(
+                                            'Name on payment method ${combinedPmPersonName} does not match customer name ${combinedCustName}', null))</script>
+                                    </then>
+                                    <else>
+                                        <script>approveWarnings.add(ec.resource.expand(
+                                            'Name on payment method ${combinedPmPersonName} does not match customer name ${combinedCustName}', null))</script>
+                                    </else>
+                                </if>
                             </if>
                         </else></if>
                     </iterate>
