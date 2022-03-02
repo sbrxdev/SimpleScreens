@@ -24,7 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
         </out-parameters>
         <actions>
             <set field="approveWarnings" from="[]"/>
-            <set field="importantApproveWarnings" from="['my first important warning']"/>
+            <set field="importantApproveWarnings" from="[]"/>
 
             <entity-find-one entity-name="mantle.order.OrderHeader" value-field="orderHeader"/>
             <if condition="orderHeader == null"><return/></if>
@@ -162,7 +162,18 @@ along with this software (see the LICENSE.md file). If not, see
                 <!-- check shipping address (for each part) present and valid -->
                 <iterate list="orderPartList" entry="orderPart">
                     <if condition="!orderPart.postalContactMechId &amp;&amp; !'false'.equals(storeSettingList.find({'PsstOrdApproveAddrMissing'.equals(it.settingTypeEnumId)})?.settingValue)">
-                        <script>approveWarnings.add(ec.resource.expand('Part ${orderPart.orderPartSeqId} has no shipping address', null))</script>
+                        <entity-find-one entity-name="Enumeration" value-field="SettingTypeEnum">
+                            <field-map field-name="enumId" value="PsstOrdApproveAddrMissing"/>
+                        </entity-find-one>
+                        <!-- check if the warning is important or not (prefix ALRT in description) -->
+                        <if condition="SettingTypeEnum.description.substring(0,4).equals('ALRT')">
+                            <then>
+                                <script>importantApproveWarnings.add(ec.resource.expand('Part ${orderPart.orderPartSeqId} has no shipping address', null))</script>
+                            </then>
+                            <else>
+                                <script>approveWarnings.add(ec.resource.expand('Part ${orderPart.orderPartSeqId} has no shipping address', null))</script>
+                            </else>
+                        </if>
                         <continue/>
                     </if>
                     <if condition="!'false'.equals(storeSettingList.find({'PsstOrdApproveAddrNotValid'.equals(it.settingTypeEnumId)})?.settingValue)">
@@ -171,8 +182,20 @@ along with this software (see the LICENSE.md file). If not, see
                         <set field="trustLevelEnumId" from="postalCm.trustLevelEnumId ?: 'CmtlNew'"/>
                         <if condition="!'CmtlValid'.equals(trustLevelEnumId) &amp;&amp; !'CmtlVerified'.equals(trustLevelEnumId)">
                             <entity-find-one entity-name="moqui.basic.Enumeration" value-field="trustLevelEnum">
-                                <field-map field-name="enumId" from="trustLevelEnumId"/></entity-find-one>
-                            <script>approveWarnings.add(ec.resource.expand('OrderApproveShippingAddressTrust', null))</script>
+                                <field-map field-name="enumId" from="trustLevelEnumId"/>
+                            </entity-find-one>
+                            <entity-find-one entity-name="Enumeration" value-field="SettingTypeEnum">
+                                <field-map field-name="enumId" value="PsstOrdApproveAddrNotValid"/>
+                            </entity-find-one>
+                            <!-- check if the warning is important or not (prefix ALRT in description) -->
+                            <if condition="SettingTypeEnum.description.substring(0,4).equals('ALRT')">
+                                <then>
+                                    <script>importantApproveWarnings.add(ec.resource.expand('OrderApproveShippingAddressTrust', null))</script>
+                                </then>
+                                <else>
+                                    <script>approveWarnings.add(ec.resource.expand('OrderApproveShippingAddressTrust', null))</script>
+                                </else>
+                            </if>
                         </if>
                     </if>
                 </iterate>
@@ -198,8 +221,22 @@ along with this software (see the LICENSE.md file). If not, see
                             <set field="foundCurMatch" from="true"/>
                             <break/>
                         </iterate>
-                        <if condition="!foundCurMatch"><script>approveWarnings.add(ec.resource.expand(
-                            'Billing address ${billingAddress.address1}, ${billingAddress.postalCode} does not match shipping address', null))</script></if>
+                        <if condition="!foundCurMatch">
+                            <entity-find-one entity-name="Enumeration" value-field="SettingTypeEnum">
+                                <field-map field-name="enumId" value="PsstOrdApproveBillShipAddrDiff"/>
+                            </entity-find-one>
+                            <!-- check if the warning is important or not (prefix ALRT in description) -->
+                            <if condition="SettingTypeEnum.description.substring(0,4).equals('ALRT')">
+                                <then>
+                                    <script>importantApproveWarnings.add(ec.resource.expand(
+                                        'Billing address ${billingAddress.address1}, ${billingAddress.postalCode} does not match shipping address', null))</script>
+                                </then>
+                                <else>
+                                    <script>approveWarnings.add(ec.resource.expand(
+                                        'Billing address ${billingAddress.address1}, ${billingAddress.postalCode} does not match shipping address', null))</script>
+                                </else>
+                            </if>
+                        </if>
                     </iterate>
                 </if>
 
@@ -213,8 +250,20 @@ along with this software (see the LICENSE.md file). If not, see
                         <if condition="customerParty.organizationName"><then>
                             <if condition="customerParty.organizationName.trim().toLowerCase() != paymentMethod.companyNameOnAccount?.trim()?.toLowerCase() &amp;&amp;
                                     customerParty.organizationName != combinedPmPersonName?.toLowerCase()">
-                                <script>approveWarnings.add(ec.resource.expand(
-                                    'Name on payment method ${paymentMethod.companyNameOnAccount ?: combinedPmPersonName} does not match customer name ${combinedCustName}', null))</script>
+                                <entity-find-one entity-name="Enumeration" value-field="SettingTypeEnum">
+                                    <field-map field-name="enumId" value="PsstOrdApprovePayMethNameDiff"/>
+                                </entity-find-one>
+                                <!-- check if the warning is important or not (prefix ALRT in description) -->
+                                <if condition="SettingTypeEnum.description.substring(0,4).equals('ALRT')">
+                                    <then>
+                                        <script>importantApproveWarnings.add(ec.resource.expand(
+                                            'Name on payment method ${paymentMethod.companyNameOnAccount ?: combinedPmPersonName} does not match customer name ${combinedCustName}', null))</script>
+                                    </then>
+                                    <else>
+                                        <script>approveWarnings.add(ec.resource.expand(
+                                            'Name on payment method ${paymentMethod.companyNameOnAccount ?: combinedPmPersonName} does not match customer name ${combinedCustName}', null))</script>
+                                    </else>
+                                </if>
                             </if>
                         </then><else>
                             <if condition="combinedCustName?.trim()?.toLowerCase() != combinedPmPersonName?.trim()?.toLowerCase() &amp;&amp;
@@ -243,7 +292,18 @@ along with this software (see the LICENSE.md file). If not, see
                             <script>approveWarnings.add(ec.resource.expand('Shipping address ${addr.address1}, ${addr.postalCode} is greylisted', null))</script><continue/></if>
                         -->
                         <if condition="!addr?.address1">
-                            <script>approveWarnings.add(ec.resource.expand('Shipping address ${addr?.contactMechId} has no Address 1 line', null))</script>
+                            <entity-find-one entity-name="Enumeration" value-field="SettingTypeEnum">
+                                <field-map field-name="enumId" value="PsstOrdApproveContactBlacklist"/>
+                            </entity-find-one>
+                            <!-- check if the warning is important or not (prefix ALRT in description) -->
+                            <if condition="SettingTypeEnum.description.substring(0,4).equals('ALRT')">
+                                <then>
+                                    <script>importantApproveWarnings.add(ec.resource.expand('Shipping address ${addr?.contactMechId} has no Address 1 line', null))</script>
+                                </then>
+                                <else>
+                                    <script>approveWarnings.add(ec.resource.expand('Shipping address ${addr?.contactMechId} has no Address 1 line', null))</script>
+                                </else>
+                            </if>
                             <continue/>
                         </if>
 
@@ -256,18 +316,51 @@ along with this software (see the LICENSE.md file). If not, see
                             <set field="firstMatch" from="blacklistAddrOut.postalAddressList[0]"/>
                             <entity-find-one entity-name="moqui.basic.Enumeration" value-field="trustLevelEnum">
                                 <field-map field-name="enumId" from="firstMatch.trustLevelEnumId"/></entity-find-one>
-                            <script>approveWarnings.add(ec.resource.expand('Shipping address ${addr.address1}, ${addr.postalCode} matches ${trustLevelEnum?.description} address ${firstMatch.address1}, ${firstMatch.postalCode}', null))</script>
+                            <entity-find-one entity-name="Enumeration" value-field="SettingTypeEnum">
+                                <field-map field-name="enumId" value="PsstOrdApproveContactBlacklist"/>
+                            </entity-find-one>
+                            <!-- check if the warning is important or not (prefix ALRT in description) -->
+                            <if condition="SettingTypeEnum.description.substring(0,4).equals('ALRT')">
+                                <then>
+                                    <script>importantApproveWarnings.add(ec.resource.expand('Shipping address ${addr.address1}, ${addr.postalCode} matches ${trustLevelEnum?.description} address ${firstMatch.address1}, ${firstMatch.postalCode}', null))</script>
+                                </then>
+                                <else>
+                                    <script>approveWarnings.add(ec.resource.expand('Shipping address ${addr.address1}, ${addr.postalCode} matches ${trustLevelEnum?.description} address ${firstMatch.address1}, ${firstMatch.postalCode}', null))</script>
+                                </else>
+                            </if>
                         </if>
                     </iterate>
                     <iterate list="billingAddressList" entry="addr">
                         <!-- skip billing addresses that are also shipping addresses, already checked above -->
                         <if condition="addr.contactMechId in shippingAddressIdSet"><continue/></if>
                         <if condition="'CmtlBlacklisted' == addr.trustLevelEnumId">
-                            <script>approveWarnings.add(ec.resource.expand('Billing address ${addr.address1}, ${addr.postalCode} is BLACKLISTED', null))</script>
+                            <entity-find-one entity-name="Enumeration" value-field="SettingTypeEnum">
+                                <field-map field-name="enumId" value="PsstOrdApproveContactBlacklist"/>
+                            </entity-find-one>
+                            <!-- check if the warning is important or not (prefix ALRT in description) -->
+                            <if condition="SettingTypeEnum.description.substring(0,4).equals('ALRT')">
+                                <then>
+                                    <script>importantApproveWarnings.add(ec.resource.expand('Billing address ${addr.address1}, ${addr.postalCode} is BLACKLISTED', null))</script>
+                                </then>
+                                <else>
+                                    <script>approveWarnings.add(ec.resource.expand('Billing address ${addr.address1}, ${addr.postalCode} is BLACKLISTED', null))</script>
+                                </else>
+                            </if>
                             <continue/>
                         </if>
                         <if condition="'CmtlGreylisted' == addr.trustLevelEnumId">
-                            <script>approveWarnings.add(ec.resource.expand('Billing address ${addr.address1}, ${addr.postalCode} is Greylisted', null))</script>
+                            <entity-find-one entity-name="Enumeration" value-field="SettingTypeEnum">
+                                <field-map field-name="enumId" value="PsstOrdApproveContactBlacklist"/>
+                            </entity-find-one>
+                            <!-- check if the warning is important or not (prefix ALRT in description) -->
+                            <if condition="SettingTypeEnum.description.substring(0,4).equals('ALRT')">
+                                <then>
+                                    <script>importantApproveWarnings.add(ec.resource.expand('Billing address ${addr.address1}, ${addr.postalCode} is Greylisted', null))</script>
+                                </then>
+                                <else>
+                                    <script>approveWarnings.add(ec.resource.expand('Billing address ${addr.address1}, ${addr.postalCode} is Greylisted', null))</script>
+                                </else>
+                            </if>
                             <continue/>
                         </if>
                         <!-- if current address not black/greylisted then look for others in system (generally more likely/useful) -->
@@ -279,7 +372,18 @@ along with this software (see the LICENSE.md file). If not, see
                             <set field="firstMatch" from="blacklistAddrOut.postalAddressList[0]"/>
                             <entity-find-one entity-name="moqui.basic.Enumeration" value-field="trustLevelEnum">
                                 <field-map field-name="enumId" from="firstMatch.trustLevelEnumId"/></entity-find-one>
-                            <script>approveWarnings.add(ec.resource.expand('Billing address ${addr.address1}, ${addr.postalCode} matches ${trustLevelEnum?.description} address ${firstMatch.address1}, ${firstMatch.postalCode}', null))</script>
+                            <entity-find-one entity-name="Enumeration" value-field="SettingTypeEnum">
+                                <field-map field-name="enumId" value="PsstOrdApproveContactBlacklist"/>
+                            </entity-find-one>
+                            <!-- check if the warning is important or not (prefix ALRT in description) -->
+                            <if condition="SettingTypeEnum.description.substring(0,4).equals('ALRT')">
+                                <then>
+                                    <script>importantApproveWarnings.add(ec.resource.expand('Billing address ${addr.address1}, ${addr.postalCode} matches ${trustLevelEnum?.description} address ${firstMatch.address1}, ${firstMatch.postalCode}', null))</script>
+                                </then>
+                                <else>
+                                    <script>approveWarnings.add(ec.resource.expand('Billing address ${addr.address1}, ${addr.postalCode} matches ${trustLevelEnum?.description} address ${firstMatch.address1}, ${firstMatch.postalCode}', null))</script>
+                                </else>
+                            </if>
                         </if>
                     </iterate>
 
@@ -293,17 +397,43 @@ along with this software (see the LICENSE.md file). If not, see
                 <!-- is this a large order? -->
                 <set field="settingLargeOrderAmount" from="storeSettingList.find({'PsstOrdApproveLargeOrder'.equals(it.settingTypeEnumId)})?.settingValue ?: '0.0'"/>
                 <set field="largeOrderAmountBd" from="settingLargeOrderAmount.isBigDecimal() ? (settingLargeOrderAmount as BigDecimal) : 0.0"/>
-                <if condition="largeOrderAmountBd &amp;&amp; orderHeader.grandTotal &gt; largeOrderAmountBd"><script>approveWarnings.add(ec.resource.expand(
-                    'Large Order: total ${ec.l10n.format(orderHeader.grandTotal, "#,##0.00")} is greater than ${ec.l10n.format(largeOrderAmountBd, "#,##0.00")}', null))
-                </script></if>
+                <if condition="largeOrderAmountBd &amp;&amp; orderHeader.grandTotal &gt; largeOrderAmountBd">
+                    <entity-find-one entity-name="Enumeration" value-field="SettingTypeEnum">
+                        <field-map field-name="enumId" value="PsstOrdApproveLargeOrder"/>
+                    </entity-find-one>
+                    <!-- check if the warning is important or not (prefix ALRT in description) -->
+                    <if condition="SettingTypeEnum.description.substring(0,4).equals('ALRT')">
+                        <then>
+                            <script>importantApproveWarnings.add(ec.resource.expand(
+                                'Large Order: total ${ec.l10n.format(orderHeader.grandTotal, "#,##0.00")} is greater than ${ec.l10n.format(largeOrderAmountBd, "#,##0.00")}', null))</script>
+                        </then>
+                        <else>
+                            <script>approveWarnings.add(ec.resource.expand(
+                                'Large Order: total ${ec.l10n.format(orderHeader.grandTotal, "#,##0.00")} is greater than ${ec.l10n.format(largeOrderAmountBd, "#,##0.00")}', null))</script>
+                        </else>
+                    </if>
+                </if>
 
                 <!-- is this a large Web order? -->
                 <if condition="orderHeader.salesChannelEnumId in ['ScWeb', 'ScWebExternal']">
                     <set field="settingLargeWebOrderAmount" from="storeSettingList.find({'PsstOrdApproveLargeWebOrder'.equals(it.settingTypeEnumId)})?.settingValue ?: '0.0'"/>
                     <set field="largeWebOrderAmountBd" from="settingLargeWebOrderAmount.isBigDecimal() ? (settingLargeWebOrderAmount as BigDecimal) : 0.0"/>
-                    <if condition="largeWebOrderAmountBd &amp;&amp; orderHeader.grandTotal &gt; largeWebOrderAmountBd"><script>approveWarnings.add(ec.resource.expand(
-                        'Large Web Order: total ${ec.l10n.format(orderHeader.grandTotal, "#,##0.00")} is greater than ${ec.l10n.format(largeWebOrderAmountBd, "#,##0.00")}', null))
-                    </script></if>
+                    <if condition="largeWebOrderAmountBd &amp;&amp; orderHeader.grandTotal &gt; largeWebOrderAmountBd">
+                        <entity-find-one entity-name="Enumeration" value-field="SettingTypeEnum">
+                            <field-map field-name="enumId" value="PsstOrdApproveLargeWebOrder"/>
+                        </entity-find-one>
+                        <!-- check if the warning is important or not (prefix ALRT in description) -->
+                        <if condition="SettingTypeEnum.description.substring(0,4).equals('ALRT')">
+                            <then>
+                                <script>importantApproveWarnings.add(ec.resource.expand(
+                                    'Large Web Order: total ${ec.l10n.format(orderHeader.grandTotal, "#,##0.00")} is greater than ${ec.l10n.format(largeWebOrderAmountBd, "#,##0.00")}', null))</script>
+                            </then>
+                            <else>
+                                <script>approveWarnings.add(ec.resource.expand(
+                                    'Large Web Order: total ${ec.l10n.format(orderHeader.grandTotal, "#,##0.00")} is greater than ${ec.l10n.format(largeWebOrderAmountBd, "#,##0.00")}', null))</script>
+                            </else>
+                        </if>
+                    </if>
                 </if>
 
                 <!-- is this order much larger than past orders? (by part if 3 or more; avg + 3 std devs) -->
@@ -313,8 +443,22 @@ along with this software (see the LICENSE.md file). If not, see
                     <if condition="stdDevTotalBd">
                         <set field="partMaxTotal" from="stdDevMaxFromMapField(otherPartList, 'partTotal', stdDevTotalBd)?.maximum"/>
                         <iterate list="orderPartList" entry="orderPart">
-                            <if condition="partMaxTotal &amp;&amp; orderPart.partTotal &gt; partMaxTotal"><script>approveWarnings.add(ec.resource.expand(
-                                'Part ${orderPart.orderPartSeqId} total ${ec.l10n.format(orderPart.partTotal, "#,##0.00")} is greater than ${ec.l10n.format(partMaxTotal, "#,##0.00")}, the average of other order parts plus 3 standard deviations', null))</script></if>
+                            <if condition="partMaxTotal &amp;&amp; orderPart.partTotal &gt; partMaxTotal">
+                                <entity-find-one entity-name="Enumeration" value-field="SettingTypeEnum">
+                                    <field-map field-name="enumId" value="PsstOrdApproveStdDevTotal"/>
+                                </entity-find-one>
+                                <!-- check if the warning is important or not (prefix ALRT in description) -->
+                                <if condition="SettingTypeEnum.description.substring(0,4).equals('ALRT')">
+                                    <then>
+                                        <script>importantApproveWarnings.add(ec.resource.expand(
+                                            'Part ${orderPart.orderPartSeqId} total ${ec.l10n.format(orderPart.partTotal, "#,##0.00")} is greater than ${ec.l10n.format(partMaxTotal, "#,##0.00")}, the average of other order parts plus 3 standard deviations', null))</script>
+                                    </then>
+                                    <else>
+                                        <script>approveWarnings.add(ec.resource.expand(
+                                            'Part ${orderPart.orderPartSeqId} total ${ec.l10n.format(orderPart.partTotal, "#,##0.00")} is greater than ${ec.l10n.format(partMaxTotal, "#,##0.00")}, the average of other order parts plus 3 standard deviations', null))</script>
+                                    </else>
+                                </if>
+                            </if>
                         </iterate>
                     </if>
                 </if>
@@ -335,8 +479,22 @@ along with this software (see the LICENSE.md file). If not, see
                         </entity-find>
                         <if condition="pastItemPartList.size() &lt; 3"><continue/></if>
                         <set field="quantityMax" from="stdDevMaxFromMapField(pastItemPartList, 'quantity', stdDevProdQtyBd)?.maximum"/>
-                        <if condition="quantityMax &amp;&amp; orderItem.quantity &gt; quantityMax"><script>approveWarnings.add(ec.resource.expand(
-                            'Item ${orderItem.orderItemSeqId} product ${productId} quantity ${ec.l10n.format(orderItem.quantity, "0.##")} is greater than ${ec.l10n.format(quantityMax, "#,##0.##")}, the average of previously ordered quantities plus 3 standard deviations', null))</script></if>
+                        <if condition="quantityMax &amp;&amp; orderItem.quantity &gt; quantityMax">
+                            <entity-find-one entity-name="Enumeration" value-field="SettingTypeEnum">
+                                <field-map field-name="enumId" value="PsstOrdApproveStdDevProdQty"/>
+                            </entity-find-one>
+                            <!-- check if the warning is important or not (prefix ALRT in description) -->
+                            <if condition="SettingTypeEnum.description.substring(0,4).equals('ALRT')">
+                                <then>
+                                    <script>importantApproveWarnings.add(ec.resource.expand(
+                                        'Item ${orderItem.orderItemSeqId} product ${productId} quantity ${ec.l10n.format(orderItem.quantity, "0.##")} is greater than ${ec.l10n.format(quantityMax, "#,##0.##")}, the average of previously ordered quantities plus 3 standard deviations', null))</script>
+                                </then>
+                                <else>
+                                    <script>approveWarnings.add(ec.resource.expand(
+                                        'Item ${orderItem.orderItemSeqId} product ${productId} quantity ${ec.l10n.format(orderItem.quantity, "0.##")} is greater than ${ec.l10n.format(quantityMax, "#,##0.##")}, the average of previously ordered quantities plus 3 standard deviations', null))</script>
+                                </else>
+                            </if>
+                        </if>
                     </iterate>
                 </if>
 
@@ -353,8 +511,20 @@ along with this software (see the LICENSE.md file). If not, see
                     </iterate>
                     <iterate list="arUnavailableMap" key="orderItemSeqId" entry="quantityNotAvailable">
                         <set field="curOrderItem" from="orderItemList.find({ it.orderItemSeqId == orderItemSeqId })"/>
-                        <script>approveWarnings.add(ec.resource.expand(
-                            'Item ${orderItemSeqId} has ${ec.l10n.format(quantityNotAvailable, "0.##")} of ${ec.l10n.format(curOrderItem.quantity, "0.##")} not available in inventory', null))</script>
+                        <entity-find-one entity-name="Enumeration" value-field="SettingTypeEnum">
+                            <field-map field-name="enumId" value="PsstOrdApproveInventoryNotAvail"/>
+                        </entity-find-one>
+                        <!-- check if the warning is important or not (prefix ALRT in description) -->
+                        <if condition="SettingTypeEnum.description.substring(0,4).equals('ALRT')">
+                            <then>
+                                <script>importantApproveWarnings.add(ec.resource.expand(
+                                    'Item ${orderItemSeqId} has ${ec.l10n.format(quantityNotAvailable, "0.##")} of ${ec.l10n.format(curOrderItem.quantity, "0.##")} not available in inventory', null))</script>
+                            </then>
+                            <else>
+                                <script>approveWarnings.add(ec.resource.expand(
+                                    'Item ${orderItemSeqId} has ${ec.l10n.format(quantityNotAvailable, "0.##")} of ${ec.l10n.format(curOrderItem.quantity, "0.##")} not available in inventory', null))</script>
+                            </else>
+                        </if>
                     </iterate>
                 </if>
 
@@ -387,8 +557,22 @@ along with this software (see the LICENSE.md file). If not, see
                 <!-- if customer has single lot constraint is inventory available from single lot for each item? -->
                 <if condition="singleLot">
                     <iterate list="lotIdSetByItemSeqId" entry="lotIdSet" key="orderItemSeqId">
-                        <if condition="lotIdSet != null &amp;&amp; lotIdSet.size() &gt; 1"><script>approveWarnings.add(ec.resource.expand(
-                            'Item ${orderItemSeqId} has inventory in more than one lot: ${lotIdSet}', null))</script></if>
+                        <if condition="lotIdSet != null &amp;&amp; lotIdSet.size() &gt; 1">
+                            <entity-find-one entity-name="Enumeration" value-field="SettingTypeEnum">
+                                <field-map field-name="enumId" value="PsstOrdApproveInventoryNotAvail"/>
+                            </entity-find-one>
+                            <!-- check if the warning is important or not (prefix ALRT in description) -->
+                            <if condition="SettingTypeEnum.description.substring(0,4).equals('ALRT')">
+                                <then>
+                                    <script>importantApproveWarnings.add(ec.resource.expand(
+                                        'Item ${orderItemSeqId} has inventory in more than one lot: ${lotIdSet}', null))</script>
+                                </then>
+                                <else>
+                                    <script>approveWarnings.add(ec.resource.expand(
+                                        'Item ${orderItemSeqId} has inventory in more than one lot: ${lotIdSet}', null))</script>
+                                </else>
+                            </if>
+                        </if>
                     </iterate>
                 </if>
                 <if condition="newerInventory">
@@ -407,8 +591,22 @@ along with this software (see the LICENSE.md file). If not, see
                         <if condition="issuanceLotList">
                             <set field="newerThanExpireDate" from="issuanceLotList[0].expirationDate ?: issuanceLotList[0].expectedEndOfLife"/></if>
                         <if condition="newerThanExpireDate == null"><continue/></if>
-                        <if condition="oldestLotExpire &lt; newerThanExpireDate"><script>approveWarnings.add(ec.resource.expand(
-                            'In item ${orderItem.orderItemSeqId} oldest lot ${ec.l10n.format(oldestLotExpire, "yyyy-MM-dd")} older than last lot expire ${ec.l10n.format(newerThanExpireDate, "yyyy-MM-dd")}', null))</script></if>
+                        <if condition="oldestLotExpire &lt; newerThanExpireDate">
+                            <entity-find-one entity-name="Enumeration" value-field="SettingTypeEnum">
+                                <field-map field-name="enumId" value="PsstOrdApproveInventoryNotAvail"/>
+                            </entity-find-one>
+                            <!-- check if the warning is important or not (prefix ALRT in description) -->
+                            <if condition="SettingTypeEnum.description.substring(0,4).equals('ALRT')">
+                                <then>
+                                    <script>importantApproveWarnings.add(ec.resource.expand(
+                                        'In item ${orderItem.orderItemSeqId} oldest lot ${ec.l10n.format(oldestLotExpire, "yyyy-MM-dd")} older than last lot expire ${ec.l10n.format(newerThanExpireDate, "yyyy-MM-dd")}', null))</script>
+                                </then>
+                                <else>
+                                    <script>approveWarnings.add(ec.resource.expand(
+                                        'In item ${orderItem.orderItemSeqId} oldest lot ${ec.l10n.format(oldestLotExpire, "yyyy-MM-dd")} older than last lot expire ${ec.l10n.format(newerThanExpireDate, "yyyy-MM-dd")}', null))</script>
+                                </else>
+                            </if>
+                        </if>
                     </iterate>
                 </if>
 
