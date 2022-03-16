@@ -214,6 +214,12 @@ along with this software (see the LICENSE.md file). If not, see
                 <field name="requiredByDate"><default-field><date-time format="yyyy-MM-dd HH:mm"/></default-field></field>
                 <field name="submitButton"><default-field title="Add"><submit/></default-field></field>
             </form-single>
+            <render-mode>
+                <text type="html,vuet,qvt"><![CDATA[
+                    <script type="text/javascript">document.getElementById("CreateProductDiscount_itemDescription").required=true</script>
+                    ]]>
+                </text>
+            </render-mode>
         </container-dialog>
         <section name="QuickItemSection" condition="productInfoList"><widgets>
             <form-list name="QuickItemList" list="productInfoList" multi="true" transition="setItemQuantities">
