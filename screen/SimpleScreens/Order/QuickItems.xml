@@ -215,8 +215,12 @@ along with this software (see the LICENSE.md file). If not, see
                 <field name="submitButton"><default-field title="Add"><submit/></default-field></field>
             </form-single>
             <render-mode>
-                <text type="html,vuet,qvt"><![CDATA[
+                <text type="html,vuet"><![CDATA[
                     <script type="text/javascript">document.getElementById("CreateProductDiscount_itemDescription").required=true</script>
+                    ]]>
+                </text>
+                <text type="qvt"><![CDATA[
+                    <script type="text/javascript">document.getElementsByName("itemDescription")[0].required=true</script>
                     ]]>
                 </text>
             </render-mode>
