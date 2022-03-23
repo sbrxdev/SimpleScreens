@@ -35,7 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions><log message="Order ${orderId} setItemQuantities parameters: ${ec.web.requestParameters}"/></actions>
         <default-response url="."/>
     </transition>
-    <transition name="createItem">
+    <transition name="createDiscountItem">
         <actions>
             <entity-find entity-name="mantle.order.OrderItem" list="orderItemList" cache="false">
                     <econdition field-name="orderId"/>
@@ -145,7 +145,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <field-ref name="submitButton"/></field-row-big></field-layout>
         </form-single>
         <container-dialog id="AddProductDiscountDialog" button-text="Add Product Discount">
-            <form-single name="CreateProductDiscount" transition="createItem">
+            <form-single name="CreateProductDiscount" transition="createDiscountItem">
                 <field name="requireInventory"><default-field><hidden default-value="false"/></default-field></field>
                 <field name="orderPartSeqId"><default-field><hidden/></default-field></field>
                 <field name="orderId"><default-field><display/></default-field></field>
