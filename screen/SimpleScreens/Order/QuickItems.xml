@@ -46,9 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
 
     <transition name="deleteItem">
-
             <service-call name="mantle.order.OrderServices.delete#OrderItem"/>
-
         <default-response url="."/>
     </transition>
 
