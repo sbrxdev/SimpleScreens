@@ -143,7 +143,7 @@ along with this software (see the LICENSE.md file). If not, see
         </form-single>
 
         <section name="QuickItemSection" condition="productInfoList"><widgets>
-            <form-list name="QuickItemList" list="productInfoList" multi="true" transition="setItemQuantities">
+            <form-list name="QuickItemList" list="productInfoList" list-entry="productInfo" multi="true" transition="setItemQuantities">
                 <row-actions>
                     <service-call name="mantle.product.PriceServices.get#ProductPrice" out-map="priceOut"
                             in-map="[productId:productId, priceUomId:orderHeader.currencyUomId,
@@ -161,13 +161,28 @@ along with this software (see the LICENSE.md file). If not, see
                 <field name="orderItemSeqId"><header-field title="Item" show-order-by="true"/>
                     <default-field><display/></default-field></field>
                 <field name="pseudoId"><header-field show-order-by="true"/>
+                    <conditional-field condition="itemTypeEnumId in ['ItemDiscountAppease','ItemDiscount','ItemSupplierDiscount']">
+                        <hidden/>
+                    </conditional-field>
                     <default-field><link url="editProduct" text="${pseudoId}" link-type="anchor"/></default-field></field>
                 <field name="productName"><header-field show-order-by="true"/>
                     <default-field><link url="editProduct" text="${productName}" link-type="anchor"/></default-field></field>
-                <field name="listPrice" from="priceOut.listPrice" align="right"><default-field>
-                    <display currency-unit-field="orderHeader.currencyUomId" also-hidden="false"/></default-field></field>
-                <field name="calcPrice" from="priceOut.price" align="right"><default-field>
-                    <display currency-unit-field="orderHeader.currencyUomId" also-hidden="false"/></default-field></field>
+                <field name="listPrice" from="priceOut.listPrice" align="right">
+                    <conditional-field condition="itemTypeEnumId in ['ItemDiscountAppease','ItemDiscount','ItemSupplierDiscount']">
+                        <hidden/>
+                    </conditional-field>
+                    <default-field>
+                    <display currency-unit-field="orderHeader.currencyUomId" also-hidden="false"/>
+                    </default-field>
+                </field>
+                <field name="calcPrice" from="priceOut.price" align="right">
+                    <conditional-field condition="itemTypeEnumId in ['ItemDiscountAppease','ItemDiscount','ItemSupplierDiscount']">
+                        <label type="p" text="${unitAmount}"/><!-- CALCULAR PRECIO DE DESCUENTO -->
+                    </conditional-field>
+                    <default-field>
+                        <display currency-unit-field="orderHeader.currencyUomId" also-hidden="false"/>
+                    </default-field>
+                </field>
                 <field name="quantity" align="right"><conditional-field condition="productId"><text-line size="4"/></conditional-field>
                     <default-field><display/></default-field></field>
                 <field name="itemQuantity" from="quantity" align="right">
@@ -177,8 +192,8 @@ along with this software (see the LICENSE.md file). If not, see
                 <field name="Actions" align="right"><header-field title="  " show-order-by="false"/>
                     <conditional-field condition="itemTypeEnumId in  ['ItemDiscountAppease','ItemDiscount','ItemSupplierDiscount']">
                         <container-dialog id="EditProductDiscountDialog" button-text="Edit Discount">
-                            <form-single name="CreateProductDiscount" transition="updateItem">
-                                <field name="orderItemSeqId" value="${orderItemSeqId}"><default-field><hidden/></default-field></field>
+                            <form-single name="UpdateProductDiscount" transition="updateItem">
+                                <field name="orderItemSeqId" value="${productInfo.orderItemSeqId}"><default-field></default-field></field>
                                 <field name="requireInventory"><default-field><hidden default-value="false"/></default-field></field>
                                 <field name="orderPartSeqId"><default-field><hidden/></default-field></field>
                                 <field name="orderId"><default-field><display/></default-field></field>
