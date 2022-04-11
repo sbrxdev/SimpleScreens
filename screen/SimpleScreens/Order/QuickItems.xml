@@ -22,18 +22,9 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="editProduct"><default-response url="//${appRoot}/Product/EditProduct"/></transition>
     <transition name="createOrderDiscount"><service-call name="mantle.order.OrderServices.create#OrderItem" in-map="context + [itemTypeEnumId: 'ItemDiscount']"/>
         <default-response url="."/></transition>
-    <transition name="setItemQuantities">
-        <service-call name="mantle.order.OrderServices.add#OrderProductQuantity" multi="true"
-                in-map="context + [addToQuantity:false, requireInventory:false, quantity:0, customerPartyId:null]"/>
-        <actions><log message="Order ${orderId} setItemQuantities parameters: ${ec.web.requestParameters}"/></actions>
-        <default-response url="."/>
-    </transition>
-
-    <transition name="updateItem"><service-call name="mantle.order.OrderServices.update#OrderItem"/>
-        <default-response url="."/></transition>
 
     <transition name="setItemQuantities">
-        <service-call name="mantle.order.OrderServices.add#OrderProductQuantity" multi="true"
+        <service-call name="mantle.QuickItemsServices.OrderServices.add#OrderProductQuantity" multi="true"
                       in-map="context + [addToQuantity:false, requireInventory:false, quantity:0, customerPartyId:null]"/>
         <actions><log message="Order ${orderId} setItemQuantities parameters: ${ec.web.requestParameters}"/></actions>
         <default-response url="."/>
@@ -180,7 +171,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </drop-down>
                 </default-field></field>
                 <field name="itemDescription"><default-field title="Description"><text-line size="60" default-value=""/></default-field></field>
-                <field name="quantity" value="1"><default-field><display text="1"/></default-field></field>
+                <field name="quantity" validate-parameter="true"><default-field><text-line size="3" default-value="1" format="##"/></default-field></field>
                 <field name="unitAmount">
                     <default-field title="Discount">
                         <drop-down no-current-selected-key=" ">
@@ -279,12 +270,12 @@ along with this software (see the LICENSE.md file). If not, see
                     <display currency-unit-field="orderHeader.currencyUomId" also-hidden="false"/>
                     </default-field>
                 </field>
-                <field name="calcPrice" from="priceOut.price" align="right">
-                    <conditional-field condition="itemTypeEnumId in ['ItemDiscountAppease','ItemDiscount','ItemSupplierDiscount']">
-                        <label type="p" text="${unitAmount}"/><!-- CALCULAR PRECIO DE DESCUENTO -->
+                <field name="unitAmount" from="unitAmount" align="right">
+                    <conditional-field condition="unitAmount">
+                        <display  currency-unit-field="orderHeader.currencyUomId" also-hidden="true"/><!-- Figure out discount amount -->
                     </conditional-field>
-                    <default-field>
-                        <display currency-unit-field="orderHeader.currencyUomId" also-hidden="false"/>
+                    <default-field title="Calc Price">
+                        <display currency-unit-field="orderHeader.currencyUomId" text="${priceOut.price}" also-hidden="true"/>
                     </default-field>
                 </field>
                 <field name="quantity" align="right"><conditional-field condition="productId"><text-line size="4"/></conditional-field>
@@ -295,50 +286,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <default-field title="Cur Total"><display currency-unit-field="orderHeader.currencyUomId" also-hidden="false"/></default-field></field>
                 <field name="Actions" align="right"><header-field title="  " show-order-by="false"/>
                     <conditional-field condition="itemTypeEnumId in  ['ItemDiscountAppease','ItemDiscount','ItemSupplierDiscount']">
-                        <container-dialog id="EditProductDiscountDialog" button-text="Edit Discount">
-                                <field name="orderItemSeqId" value="${productInfo.orderItemSeqId}"><default-field></default-field></field>
-                                <field name="requireInventory"><default-field><hidden default-value="false"/></default-field></field>
-                                <field name="orderPartSeqId"><default-field><hidden/></default-field></field>
-                                <field name="orderId"><default-field><display/></default-field></field>
-                                <field name="productId"><default-field title="Parent Item"><drop-down no-current-selected-key="">
-                                    <entity-options key="${productId}" text="${itemDescription}">
-                                        <entity-find entity-name="mantle.order.OrderItem" list="orderItemList" cache="false">
-                                            <econdition field-name="orderId"/>
-                                            <econdition field-name="orderPartSeqId"/>
-                                            <econdition field-name="productId" operator="is-not-null"/>
-                                            <econdition field-name="itemTypeEnumId" operator="in" from="productItemTypes"/>
-                                        </entity-find>
-                                    </entity-options>
-                                </drop-down></default-field></field>
-                                <field name="itemTypeEnumId"><default-field title="Item Type">
-                                    <drop-down no-current-selected-key="">
-                                        <entity-options key="${enumId}" text="${description}">
-                                            <entity-find entity-name="moqui.basic.EnumAndGroup" list="itemTypeEnumList">
-                                                <econdition field-name="enumId" from="['ItemDiscountAppease','ItemDiscount','ItemSupplierDiscount']"/>
-                                                <order-by field-name="description"/>
-                                            </entity-find>
-                                        </entity-options>
-                                    </drop-down>
-                                </default-field></field>
-                                <field name="itemDescription"><default-field title="Description"><text-line size="60" default-value=""/></default-field></field>
-                                <field name="quantity" value="1"><default-field><display text="1"/></default-field></field>
-                                <field name="unitAmount">
-                                    <default-field title="Discount">
-                                        <drop-down no-current-selected-key=" ">
-                                            <option key="5" text="5%"/>
-                                            <option key="10" text="10%"/>
-                                            <option key="15" text="15%"/>
-                                            <option key="20" text="20%"/>
-                                            <option key="25" text="25%"/>
-                                            <option key="30" text="30%"/>
-                                            <option key="35" text="35%"/>
-                                            <option key="50" text="50%"/>
-                                        </drop-down>
-                                    </default-field>
-                                </field>
-                                <field name="requiredByDate"><default-field><date-time format="yyyy-MM-dd HH:mm"/></default-field></field>
-                                <field name="submitButton"><default-field title="Add"><submit/></default-field></field>
-                        </container-dialog>
+                        <dynamic-dialog id="UpdateDiscountItem" button-text="Update Discount" transition="updateDiscountItem" width="960"/>
                         <link url="deleteItem" text="" btn-type="danger" icon="fa fa-trash" confirmation="Delete item ${orderItemSeqId}?"/>
                     </conditional-field>
                     <default-field title=""/>
