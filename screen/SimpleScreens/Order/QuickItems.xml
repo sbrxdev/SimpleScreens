@@ -20,8 +20,16 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="productCategoryId" from="productCategoryId ?: productCategoryId_0"/>
 
     <transition name="editProduct"><default-response url="//${appRoot}/Product/EditProduct"/></transition>
-    <transition name="createOrderDiscount"><service-call name="mantle.order.OrderServices.create#OrderItem" in-map="context + [itemTypeEnumId: 'ItemDiscount']"/>
-        <default-response url="."/></transition>
+    <transition name="createOrderDiscount">
+        <actions>
+            <entity-find-one entity-name="mantle.order.OrderPart" value-field="orderPart"/>
+                <set field="total_for_discount" from="orderPart.partTotal"/>
+                <set field="unitAmount" from="-1*total_for_discount*Double.parseDouble(unitAmount)/100"/>
+            <service-call name="mantle.order.OrderServices.create#OrderItem" in-map="context + [itemTypeEnumId: 'ItemDiscount', unitAmount:unitAmount]"/>
+        </actions>
+
+        <default-response url="."/>
+    </transition>
 
     <transition name="setItemQuantities">
         <service-call name="mantle.QuickItemsServices.OrderServices.add#OrderProductQuantity" multi="true"
@@ -217,10 +225,19 @@ along with this software (see the LICENSE.md file). If not, see
                 </default-field></field>
                 <field name="itemDescription"><default-field title="Description"><text-line size="60"/></default-field></field>
                 <field name="quantity" value="1"><default-field><display text="1"/></default-field></field>
-                <field name="warning"><default-field title=""><label text="NOTE: If entering a discount be sure to use a - before the price." type="p" style="text-warning"/>
-                </default-field></field>
                 <field name="unitAmount">
-                    <default-field title="Price"><text-line size="10" default-value="-"/></default-field>
+                    <default-field title="Discount">
+                        <drop-down no-current-selected-key=" ">
+                            <option key="5" text="5%"/>
+                            <option key="10" text="10%"/>
+                            <option key="15" text="15%"/>
+                            <option key="20" text="20%"/>
+                            <option key="25" text="25%"/>
+                            <option key="30" text="30%"/>
+                            <option key="35" text="35%"/>
+                            <option key="50" text="50%"/>
+                        </drop-down>
+                    </default-field>
                 </field>
                 <field name="requiredByDate"><default-field><date-time format="yyyy-MM-dd HH:mm"/></default-field></field>
                 <field name="submitButton"><default-field title="Add"><submit/></default-field></field>
