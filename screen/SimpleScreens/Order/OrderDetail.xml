@@ -616,7 +616,8 @@ along with this software (see the LICENSE.md file). If not, see
             </row-col></container-row>
         </widgets></section>
 
-        <section-iterate name="OrderPartSection" list="orderPartInfoList" entry="orderPartInfo"><actions>
+        <section-iterate name="OrderPartSection" list="orderPartInfoList" entry="orderPartInfo">
+            <actions>
             <set field="contactInfo" from="orderPartInfo.facilityContactInfo"/>
             <set field="orderPart" from="orderPartInfo.orderPart"/>
             <set field="orderPartSeqId" from="orderPart.orderPartSeqId"/>
@@ -674,7 +675,8 @@ along with this software (see the LICENSE.md file). If not, see
                 }
             ]]></script>
             <set field="shippingAddressInfo" from="orderPart.postalContactMechId ? shippingPostalAddressList.find({ orderPart.postalContactMechId.equals(it.postalContactMechId) }) : null"/>
-        </actions><widgets>
+        </actions>
+            <widgets>
             <container type="hr"/>
             <container-row style="shaded-area">
                 <row-col lg="5">
