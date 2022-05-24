@@ -107,6 +107,13 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/></transition>
     <transition name="updatePartyNote"><service-call name="update#mantle.party.PartyNote"/>
         <default-response url="."/></transition>
+    <transition name="removePartyNote"><service-call name="delete#mantle.party.PartyNote"/>
+        <actions>
+            <log message="User ${userId} deleted note: \n
+                            ${noteText}\n
+                            from Party: ${partyId}"/>
+        </actions>
+        <default-response url="."/></transition>
 
     <transition name="createContent"><service-call name="mantle.party.PartyServices.create#PartyContent"/>
         <default-response url="."/></transition>
@@ -126,12 +133,6 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
     </transition>
 
-    <transition name="testTransition">
-        <actions>
-            <log message="Transition test"/>
-        </actions>
-        <default-response url="."/>
-    </transition>
     <actions>
         <entity-find-one entity-name="mantle.party.PartyDetail" value-field="party"/>
         <if condition="party == null"><return error="true" message="Party not found with ID ${partyId}"/></if>
@@ -863,8 +864,8 @@ along with this software (see the LICENSE.md file). If not, see
                                 </form-single>
                             </container-dialog>
                         </widgets></section>
-<!--                        <link link-type="button" text="Delete" condition="ec.user.isInGroup('ADMIN')||ec.user.isInGroup('POP_COMMERCE_ADMIN')" url="testTransition"/>-->
-                        <link link-type="button" text="Delete" url="testTransition"/>
+                            <link url="removePartyNote" text=" " icon="fa fa-trash" confirmation="Remove party note?"
+                                  parameter-map="[partyId:partyNote.partyId,noteDate:partyNote.noteDate, noteText: partyNote.noteText, userId: ec.user.userId]"/>
                         <label text="${partyNote.noteText}" type="p"/>
                     </widgets></section-iterate>
                 </box-body></container-box>
