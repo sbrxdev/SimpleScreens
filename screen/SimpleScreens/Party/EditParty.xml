@@ -109,9 +109,9 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/></transition>
     <transition name="removePartyNote"><service-call name="delete#mantle.party.PartyNote"/>
         <actions>
-            <log message="User ${userId} deleted note: \n
-                            ${noteText}\n
-                            from Party: ${partyId}"/>
+            <log message='User ${userId} deleted note: \n\n
+                            "${noteText}"\n\n
+                            from Party: ${partyId}'/>
         </actions>
         <default-response url="."/></transition>
 
