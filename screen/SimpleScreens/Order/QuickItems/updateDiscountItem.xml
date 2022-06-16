@@ -18,6 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="orderId" required="true"/>
     <parameter name="orderItemSeqId" required="true"/>
     <parameter name="pageIndex"/>
+    <parameter name="customerPartyId"/>
 
     <transition name="updateDiscount">
         <actions>
@@ -58,6 +59,7 @@ along with this software (see the LICENSE.md file). If not, see
         <form-single name="Update Discount Item" transition="updateDiscount">
             <field name="orderId"><default-field><display/></default-field></field>
             <field name="orderPartSeqId"><default-field><hidden/></default-field></field>
+            <field name="customerPartyId" value="orderPart.customerPartyId"><default-field><hidden/></default-field></field>
             <field name="pageIndex"><default-field><hidden/></default-field></field>
 
             <field name="orderItemSeqId"><default-field title="Item Id"><display/></default-field></field>
