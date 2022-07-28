@@ -655,11 +655,11 @@ along with this software (see the LICENSE.md file). If not, see
                             <if condition="SettingTypeEnum.description.substring(0,4).equals('ALRT')">
                                 <then>
                                     <script>importantApproveWarnings.add(ec.resource.expand(
-                                        'Item ${orderItem.orderItemSeqId} has ${ec.l10n.format(quantity, "0.##")} which is greater than ${bdPercAvailInv}% of available inventory (${ec.l10n.format(availableToPromiseTotal, "0.##")})', null))</script>
+                                        'LOW Inventory: \nItem ${orderItem.orderItemSeqId} has ${ec.l10n.format(quantity, "0.##")} which is greater than ${bdPercAvailInv}% of available inventory (${ec.l10n.format(availableToPromiseTotal, "0.##")})', null))</script>
                                 </then>
                                 <else>
                                     <script>approveWarnings.add(ec.resource.expand(
-                                        'Item ${orderItem.orderItemSeqId} has ${ec.l10n.format(quantity, "0.##")} which is greater than ${bdPercAvailInv}% of available inventory (${ec.l10n.format(availableToPromiseTotal, "0.##")})', null))</script>
+                                        'LOW Inventory: \nItem ${orderItem.orderItemSeqId} has ${ec.l10n.format(quantity, "0.##")} which is greater than ${bdPercAvailInv}% of available inventory (${ec.l10n.format(availableToPromiseTotal, "0.##")})', null))</script>
                                 </else>
                             </if>
 
