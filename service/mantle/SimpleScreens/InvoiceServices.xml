@@ -1,0 +1,208 @@
+<services xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/service-definition-2.1.xsd">
+
+    <service verb="get" noun="InvoicePrintInfo">
+    <in-parameters>
+        <parameter name="invoiceId" required="true"/>
+        <parameter name="templateSettingSuffix" default-value="TemplateInvoicePrint"/>
+    </in-parameters>
+    <out-parameters>
+        <parameter name="invoice" type="Map"/>
+        <parameter name="currentStatus" type="Map"/>
+        <parameter name="invoiceTotal" type="BigDecimal"/>
+        <parameter name="appliedPaymentsTotal" type="BigDecimal"/>
+        <parameter name="unpaidTotal" type="BigDecimal"/>
+        <parameter name="noAdjustmentTotal" type="BigDecimal"/>
+        <parameter name="adjustmentTotal" type="BigDecimal"/>
+        <parameter name="settlementTerm" type="Map"/>
+        <parameter name="orderIdSet" type="Set"><parameter name="orderId"/></parameter>
+        <parameter name="paymentApplicationList" type="List"><parameter name="paymentApplication" type="Map"/></parameter>
+
+        <parameter name="invoiceItemList" type="List"><parameter name="invoiceItem" type="Map"/></parameter>
+        <parameter name="topItemList" type="List"><parameter name="invoiceItem" type="Map"/></parameter>
+        <parameter name="adjustmentItemList" type="List"><parameter name="invoiceItem" type="Map"/></parameter>
+        <parameter name="itemTypeSummaryMapList" type="List"><parameter name="itemTypeSummary" type="Map"/></parameter>
+        <parameter name="hasProductItems" type="Boolean"/>
+        <parameter name="hasTimeEntryItems" type="Boolean"/>
+
+        <parameter name="fromParty" type="Map"/>
+        <parameter name="fromContactInfo" type="Map"><description>From the mantle.party.ContactServices.get#PartyContactInfo service.</description></parameter>
+        <parameter name="logoImageLocation"/>
+        <parameter name="toParty" type="Map"/>
+        <parameter name="toContactInfo" type="Map"><description>From the mantle.party.ContactServices.get#PartyContactInfo service.</description></parameter>
+        <parameter name="toBillingRep" type="Map"/>
+
+        <parameter name="finalizedStatusHistoryList" type="List"><parameter name="entityAuditLog" type="Map"/></parameter>
+
+        <parameter name="templateLocation"><description>Looked up from ProductStoreSetting and if no setting found for store or
+            no stores are associated with the Invoice then from PartySetting (for fromPartyId).</description></parameter>
+        <parameter name="packagesInfo" type="Map"/>
+        <parameter name="packagesTotalW"/>
+    </out-parameters>
+    <actions>
+        <entity-find-one entity-name="mantle.account.invoice.Invoice" value-field="invoice"/>
+        <entity-find-one entity-name="moqui.basic.StatusItem" value-field="currentStatus">
+            <field-map field-name="statusId" from="invoice?.statusId"/></entity-find-one>
+        <service-call name="mantle.account.InvoiceServices.get#InvoiceTotal" in-map="[invoiceId:invoiceId]" out-map="context"/>
+        <entity-find-related-one value-field="invoice" relationship-name="mantle.account.invoice.SettlementTerm" to-value-field="settlementTerm"/>
+
+        <entity-find entity-name="mantle.order.OrderItemBilling" list="orderItemBillingList">
+            <econdition field-name="invoiceId"/><order-by field-name="invoiceItemSeqId"/></entity-find>
+        <set field="orderIdSet" from="new TreeSet(orderItemBillingList*.orderId)"/>
+
+        <entity-find entity-name="mantle.account.payment.PaymentApplication" list="paymentApplicationList">
+            <econditions combine="or">
+                <econdition field-name="invoiceId"/>
+                <econdition field-name="toInvoiceId" from="invoiceId"/>
+            </econditions>
+            <order-by field-name="appliedDate"/>
+        </entity-find>
+
+        <!-- Invoice Items - Adjustment items separated -->
+        <entity-find entity-name="mantle.account.invoice.InvoiceItem" list="invoiceItemList">
+            <econdition field-name="invoiceId"/>
+            <econdition field-name="isAdjustment" value="N" or-null="true"/>
+            <order-by field-name="invoiceItemSeqId"/>
+        </entity-find>
+        <set field="topItemList" from="invoiceItemList.findAll({ it.parentItemSeqId == null })"/>
+
+        <log message="\n\nThe fucking top item list is: \n ${topItemList}\n\n"/>
+
+        <entity-find entity-name="mantle.account.invoice.InvoiceItem" list="adjustmentItemList">
+            <econdition field-name="invoiceId"/>
+            <econdition field-name="isAdjustment" value="Y"/>
+            <order-by field-name="invoiceItemSeqId"/>
+        </entity-find>
+
+        <set field="noAdjustmentTotal" from="0.0"/>
+        <iterate list="invoiceItemList" entry="invoiceItem">
+            <set field="noAdjustmentTotal" from="noAdjustmentTotal + ((invoiceItem.quantity != null ? invoiceItem.quantity : 1.0) * (invoiceItem.amount ?: 0.0))"/></iterate>
+        <set field="noAdjustmentTotal" from="(noAdjustmentTotal as BigDecimal).setScale(2, BigDecimal.ROUND_HALF_UP)"/>
+
+        <set field="adjustmentTotal" from="0.0"/>
+        <iterate list="adjustmentItemList" entry="invoiceItem">
+            <set field="adjustmentTotal" from="adjustmentTotal + ((invoiceItem.quantity != null ? invoiceItem.quantity : 1.0) * (invoiceItem.amount ?: 0.0))"/></iterate>
+        <set field="adjustmentTotal" from="(adjustmentTotal as BigDecimal).setScale(2, BigDecimal.ROUND_HALF_UP)"/>
+
+        <!-- build itemTypeSummaryMapMap with itemTypeEnumId, amount (only for ItemTimeEntry), quantity, total -->
+        <set field="hasProductItems" from="false"/>
+        <set field="hasTimeEntryItems" from="false"/>
+        <set field="itemTypeSummaryMapMap" from="[:]"/>
+        <iterate list="invoiceItemList" entry="invoiceItem">
+            <set field="mapKey" from="invoiceItem.itemTypeEnumId"/>
+            <if condition="invoiceItem.itemTypeEnumId == 'ItemTimeEntry'">
+                <set field="mapKey" from="mapKey + '::' + invoiceItem.amount"/>
+                <set field="hasTimeEntryItems" from="true"/>
+            </if>
+            <if condition="invoiceItem.productId"><set field="hasProductItems" from="true"/></if>
+            <set field="itemTypeSummaryMap" from="itemTypeSummaryMapMap.get(mapKey)"/>
+            <if condition="!itemTypeSummaryMap">
+                <set field="itemTypeSummaryMap" from="[itemTypeEnumId:invoiceItem.itemTypeEnumId, quantity:0, total:0]"/>
+                <if condition="invoiceItem.itemTypeEnumId == 'ItemTimeEntry'">
+                    <set field="itemTypeSummaryMap.amount" from="invoiceItem.amount"/></if>
+                <script>itemTypeSummaryMapMap.put(mapKey, itemTypeSummaryMap)</script>
+            </if>
+            <set field="itemTypeSummaryMap.quantity" from="itemTypeSummaryMap.quantity + (invoiceItem.quantity ?: 1)"/>
+            <set field="itemTypeSummaryMap.total" from="itemTypeSummaryMap.total + ((invoiceItem.quantity ?: 1) * (invoiceItem.amount ?: 0))"/>
+        </iterate>
+        <set field="itemTypeSummaryMapList" from="itemTypeSummaryMapMap.values()"/>
+
+        <entity-find-one entity-name="mantle.party.PartyDetail" value-field="fromParty">
+            <field-map field-name="partyId" from="invoice.fromPartyId"/></entity-find-one>
+        <service-call name="mantle.party.ContactServices.get#PartyContactInfo" out-map="fromContactInfo"
+                      in-map="[partyId:invoice.fromPartyId, postalContactMechPurposeId:'PostalPayment',
+                        telecomContactMechPurposeId:'PhonePayment', faxContactMechPurposeId:'PhonePaymentFax',
+                        emailContactMechPurposeId:'EmailPayment']"/>
+        <service-call name="mantle.party.PartyServices.get#PartyContentLocation" out-map="logoImageOut"
+                      in-map="[partyId:invoice.fromPartyId, partyContentTypeEnumIdList:['PcntLogoImage', 'PcntPrimaryImage']]"/>
+        <set field="logoImageLocation" from="logoImageOut.contentLocation"/>
+
+        <entity-find-one entity-name="mantle.party.PartyDetail" value-field="toParty">
+            <field-map field-name="partyId" from="invoice.toPartyId"/></entity-find-one>
+        <service-call name="mantle.party.ContactServices.get#PartyContactInfo" out-map="toContactInfo"
+                      in-map="[partyId:invoice.toPartyId, postalContactMechPurposeId:'PostalBilling',
+                        telecomContactMechPurposeId:'PhoneBilling', emailContactMechPurposeId:'EmailBilling']"/>
+        <entity-find entity-name="mantle.party.PartyRelationship" list="toBillingRelList">
+            <date-filter/>
+            <econdition field-name="toPartyId" from="invoice.toPartyId"/>
+            <econdition field-name="relationshipTypeEnumId" value="PrtRepresentative"/>
+            <econdition field-name="fromRoleTypeId" value="ClientBilling"/>
+        </entity-find>
+        <entity-find-one entity-name="mantle.party.PartyDetail" value-field="toBillingRep">
+            <field-map field-name="partyId" from="toBillingRelList?.first?.fromPartyId"/></entity-find-one>
+
+        <!-- get Finalized status history -->
+        <entity-find entity-name="moqui.entity.EntityAuditLog" list="finalizedStatusHistoryList">
+            <econdition field-name="changedEntityName" value="mantle.account.invoice.Invoice"/>
+            <econdition field-name="changedFieldName" value="statusId"/>
+            <econdition field-name="pkPrimaryValue" from="invoiceId"/>
+            <econdition field-name="newValueText" value="InvoiceFinalized"/>
+            <order-by field-name="-changedDate"/>
+        </entity-find>
+
+        <!-- Get templateLocation from settings -->
+        <set field="templateLocation" from="null"/>
+        <!-- see if a template is configured by ProductStoreSetting -->
+        <service-call name="mantle.account.InvoiceServices.find#InvoiceProductStores" in-map="context" out-map="context"/>
+        <if condition="productStoreIdSet">
+            <entity-find entity-name="mantle.product.store.ProductStoreSetting" list="productStoreSettingList" cache="true">
+                <date-filter/>
+                <econdition field-name="productStoreId" from="productStoreIdSet.first()"/>
+                <econdition field-name="settingTypeEnumId" value="Psst${templateSettingSuffix}"/>
+                <order-by field-name="-fromDate"/>
+            </entity-find>
+            <if condition="productStoreSettingList">
+                <set field="templateLocation" from="productStoreSettingList[0].settingValue"/></if>
+        </if>
+        <!-- if no template setting for store look for PartySetting on Shipment.fromPartyId -->
+        <if condition="!templateLocation &amp;&amp; invoice.fromPartyId">
+            <service-call name="mantle.party.PartyServices.get#PartySettingValue" out-map="ptySettingOut"
+                          in-map="[partyId:invoice.fromPartyId, partySettingTypeId:('Org' + templateSettingSuffix)]"/>
+            <set field="templateLocation" from="ptySettingOut?.settingValue"/>
+        </if>
+
+        <!-- Get packages information -->
+        <entity-find entity-name="mantle.shipment.ShipmentItemSource" list="shipmentInvoicePayments">
+            <econdition field-name="invoiceId" from="invoiceId"/>
+        </entity-find>
+
+        <set field="shipmentIds" from="shipmentInvoicePayments*.shipmentId.unique()"/>
+
+        <log message="\n\n\n Shipment Ids: ${shipmentIds}"/>
+        <set field="packagesInfo" from="[]"/>
+        <set field="packagesTotalW" from="0.00"/>
+        <iterate list="shipmentIds" entry="shipmentId">
+            <!-- Get shipment packages -->
+
+            <log message="\n Looking for Shipment package route with shipment id ${shipmentId}"/>
+            <entity-find entity-name="mantle.shipment.ShipmentPackageRouteSeg" list="shipmentPackageRoutes">
+                <econdition field-name="shipmentId" from=" shipmentId"/>
+            </entity-find>
+
+            <set field="packageIds" from="shipmentPackageRoutes*.shipmentPackageSeqId"/>
+
+            <iterate list="packageIds" entry="packageId">
+                <set field="packageInfo" from="[:]"/>
+                <set field="packageInfo.packageId" from="packageId"/>
+                <set field="packageInfo.trackingCode" from="shipmentPackageRoutes.find{it.shipmentPackageSeqId == packageId &amp;&amp; it.shipmentId == shipmentId}.trackingCode"/>
+                <entity-find-one  entity-name="mantle.shipment.ShipmentPackage" value-field="shipmentPackage">
+                    <field-map field-name="shipmentId" from="shipmentId"/>
+                    <field-map field-name="shipmentPackageSeqId" from="packageId"/>
+                </entity-find-one>
+                <entity-find-one entity-name="moqui.basic.Uom" value-field="uom">
+                    <field-map field-name="uomId" from="shipmentPackage.weightUomId"/>
+                </entity-find-one>
+<!--                <entity-find-one entity-name="" value-field=""-->
+<!--                <set field="packageInfo.weightTxt" from="ec.l10n.format(shipmentPackage.weight, shipmentPackage.weightUomId)"/>-->
+                <set field="packageInfo.weightTxt" from="shipmentPackage.weight+ uom?.description?: ''"/>
+                <set field="packagesTotalW" from="packagesTotalW + shipmentPackage.weight"/>
+                <script>
+
+                    packagesInfo.add(packageInfo);
+                </script>
+            </iterate>
+        </iterate>
+
+    </actions>
+</service>
+
+</services>

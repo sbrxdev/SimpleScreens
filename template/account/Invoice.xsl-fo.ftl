@@ -29,6 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
         <fo:table-cell padding="${cellPadding}"><fo:block text-align="center"><#if (itemIndex > 0)>${itemIndex}<#else> </#if></fo:block></fo:table-cell>
         <fo:table-cell padding="${cellPadding}"><fo:block><@encodeText (product.pseudoId)!(invoiceItem.productId)!""/></fo:block></fo:table-cell>
         <fo:table-cell padding="${cellPadding}"><fo:block><@encodeText (lot.lotNumber)!(asset.lotId)!""/></fo:block></fo:table-cell>
+        <fo:table-cell padding="${cellPadding}"><fo:block>${ec.l10n.format(lot.expirationDate!, dateFormat)}</fo:block></fo:table-cell>
         <fo:table-cell padding="${cellPadding}">
             <fo:block><@encodeText (invoiceItem.description)!(itemTypeEnum.description)!""/></fo:block>
             <#if invoiceItem.otherPartyProductId?has_content><fo:block>Your Product: <@encodeText invoiceItem.otherPartyProductId/></fo:block></#if>
@@ -231,17 +232,19 @@ along with this software (see the LICENSE.md file). If not, see
                     <fo:table-header font-size="9pt" border-bottom="solid black">
                         <fo:table-cell width="0.4in" padding="${cellPadding}"><fo:block text-align="center">Item</fo:block></fo:table-cell>
                         <fo:table-cell width="1in" padding="${cellPadding}"><fo:block>Product</fo:block></fo:table-cell>
-                        <fo:table-cell width="1in" padding="${cellPadding}"><fo:block>Lot</fo:block></fo:table-cell>
-                        <fo:table-cell width="2.5in" padding="${cellPadding}"><fo:block>Description</fo:block></fo:table-cell>
-                        <fo:table-cell width="0.6in" padding="${cellPadding}"><fo:block text-align="center">Qty</fo:block></fo:table-cell>
+                        <fo:table-cell width="0.8in" padding="${cellPadding}"><fo:block>Lot</fo:block></fo:table-cell>
+                        <fo:table-cell width="0.8in" padding="${cellPadding}"><fo:block>Exp</fo:block></fo:table-cell>
+                        <fo:table-cell width="2.4in" padding="${cellPadding}"><fo:block>Description</fo:block></fo:table-cell>
+                        <fo:table-cell width="0.5in" padding="${cellPadding}"><fo:block text-align="center">Qty</fo:block></fo:table-cell>
                         <fo:table-cell width="0.9in" padding="${cellPadding}"><fo:block text-align="right">Amount</fo:block></fo:table-cell>
-                        <fo:table-cell width="1in" padding="${cellPadding}"><fo:block text-align="right">Total</fo:block></fo:table-cell>
+                        <fo:table-cell width="0.8   in" padding="${cellPadding}"><fo:block text-align="right">Total</fo:block></fo:table-cell>
                     </fo:table-header>
                     <fo:table-body>
                         <#list topItemList as invoiceItem>
                             <#if !(invoiceItem.parentItemSeqId?has_content)><@productItemRow invoiceItem invoiceItemList invoiceItem_index+1/></#if>
                         </#list>
                         <fo:table-row font-size="9pt" border-top="solid black">
+                            <fo:table-cell padding="${cellPadding}"><fo:block> </fo:block></fo:table-cell>
                             <fo:table-cell padding="${cellPadding}"><fo:block> </fo:block></fo:table-cell>
                             <fo:table-cell padding="${cellPadding}"><fo:block> </fo:block></fo:table-cell>
                             <fo:table-cell padding="${cellPadding}"><fo:block> </fo:block></fo:table-cell>
@@ -385,6 +388,29 @@ along with this software (see the LICENSE.md file). If not, see
                 </fo:table-body>
             </fo:table>
         </#if>
+
+        <!-- TODO Add packages summary info table-->
+            <fo:table table-layout="fixed" width="100%">
+                <fo:table-header font-size="9pt" border-bottom="solid black">
+                    <fo:table-cell width="0.8in" padding="${cellPadding}"><fo:block>Package</fo:block></fo:table-cell>
+                    <fo:table-cell width="1.5in" padding="${cellPadding}"><fo:block>Tracking Number</fo:block></fo:table-cell>
+                    <fo:table-cell width="1.5in" padding="${cellPadding}"><fo:block>Weight</fo:block></fo:table-cell>
+                </fo:table-header>
+                <fo:table-body>
+                    <#list packagesInfo as packageInfo>
+                        <fo:table-row font-size="9pt" border-top="solid black">
+                            <fo:table-cell padding="${cellPadding}"><fo:block> ${packageInfo.packageId}</fo:block></fo:table-cell>
+                            <fo:table-cell padding="${cellPadding}"><fo:block text-align="left">${packageInfo.trackingCode}</fo:block></fo:table-cell>
+                            <fo:table-cell padding="${cellPadding}"><fo:block text-align="left">${packageInfo.weightTxt}</fo:block></fo:table-cell>
+                        </fo:table-row>
+                    </#list>
+                    <fo:table-row font-size="9pt" border-top="solid black">
+                        <fo:table-cell padding="${cellPadding}"><fo:block> </fo:block></fo:table-cell>
+                        <fo:table-cell padding="${cellPadding}"><fo:block text-align="right" font-weight="bold">Total</fo:block></fo:table-cell>
+                        <fo:table-cell padding="${cellPadding}"><fo:block text-align="right" font-weight="bold">${packagesTotalW}</fo:block></fo:table-cell>
+                    </fo:table-row>
+                </fo:table-body>
+            </fo:table>
 
         <#if invoice.invoiceMessage?has_content><fo:block margin-top="0.2in"><@encodeText invoice.invoiceMessage/></fo:block></#if>
         </fo:flow>
