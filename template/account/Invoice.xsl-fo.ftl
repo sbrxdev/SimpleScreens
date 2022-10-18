@@ -393,7 +393,7 @@ along with this software (see the LICENSE.md file). If not, see
             <fo:table table-layout="fixed" width="100%">
                 <fo:table-header font-size="9pt" border-bottom="solid black">
                     <fo:table-cell width="0.8in" padding="${cellPadding}"><fo:block>Package</fo:block></fo:table-cell>
-                    <fo:table-cell width="1.5in" padding="${cellPadding}"><fo:block>Tracking Number</fo:block></fo:table-cell>
+                    <fo:table-cell width="3.5in" padding="${cellPadding}"><fo:block>Tracking Number</fo:block></fo:table-cell>
                     <fo:table-cell width="1.5in" padding="${cellPadding}"><fo:block>Weight</fo:block></fo:table-cell>
                 </fo:table-header>
                 <fo:table-body>
