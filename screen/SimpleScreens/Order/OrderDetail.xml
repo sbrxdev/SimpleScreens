@@ -46,6 +46,14 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="placeOrder"><service-call name="mantle.order.OrderServices.place#Order" in-map="context + [requireInventory:false]"/>
         <default-response url="."/></transition>
     <transition name="approveOrder"><service-call name="mantle.order.OrderServices.approve#Order"/>
+        <actions>
+            <service-call name="simpleScreens.inputProcessing.orderScreensInputServices.check#OrderPreApprove" in-map="[orderId:orderId]" out-map="context"/>
+            <set field="importantWarningsForPrint" from="'\n'"/>
+            <iterate list="importantApproveWarnings" entry="importantWarning">
+                <set field="importantWarningsForPrint" from="importantWarningsForPrint+' - '+importantWarning+';\n'"/>
+            </iterate>
+            <log message="On order ${orderId} - ${ec.user.userId} bypassed: ${importantWarningsForPrint}"/>
+        </actions>
         <default-response url="."/></transition>
     <transition name="sendOrder"><service-call name="mantle.order.OrderServices.update#OrderStatus" in-map="[orderId:orderId, orderPartSeqId:orderPartSeqId, statusId:'OrderSent']"/>
         <default-response url="."/></transition>
@@ -184,7 +192,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="productItemTypes" from="productItemTypeEgms*.enumId"/>
 
         <if condition="orderHeader.statusId in ['OrderPlaced', 'OrderProcessing', 'OrderHold']">
-            <service-call name="mantle.order.OrderInfoServices.check#OrderPreApprove" in-map="[orderId:orderId]" out-map="context"/></if>
+            <service-call name="simpleScreens.inputProcessing.orderScreensInputServices.check#OrderPreApprove" in-map="[orderId:orderId]" out-map="context"/></if>
     </actions>
     <widgets>
         <section name="OrderHeaderSection"><widgets>
@@ -206,12 +214,64 @@ along with this software (see the LICENSE.md file). If not, see
                 </widgets></section>
                 <section name="ApproveSection" condition="orderHeader.statusId in ['OrderPlaced', 'OrderProcessing', 'OrderHold']"><widgets>
                     <link url="approveOrder" text="Approve" link-type="hidden-form" style="btn-success"
-                            condition="ec.user.hasPermission('ORDER_APPROVE') &amp;&amp; !approveWarnings"/>
-                    <container-dialog id="ApproveOrderDialog" button-text="Approve Warnings" condition="approveWarnings" type="success">
-                        <section-iterate name="ApproveWarningsSection" list="approveWarnings" entry="approveWarning"><widgets>
-                            <label text="${approveWarning}" type="p"/></widgets></section-iterate>
-                        <link url="approveOrder" text="Approve Order Anyway" link-type="hidden-form"
-                                condition="ec.user.hasPermission('ORDER_APPROVE')"/>
+                            condition="ec.user.hasPermission('ORDER_APPROVE') &amp;&amp; (!approveWarnings &amp;&amp; !importantApproveWarnings)"/>
+                    <container-dialog id="ApproveOrderDialog" button-text="Approve Warnings" condition="approveWarnings || importantApproveWarnings" type="success">
+                        <render-mode>
+                            <text type="html"><![CDATA[
+                                <script type="text/javascript">
+                                    function ImportantWarningsOverriddenBeforeApproval() {
+                                    var enabled = true;
+                                    checkboxes = document.getElementsByName('cbox');
+                                    for (var i=0; i<checkboxes.length;i++) {
+                                    enabled = enabled && checkboxes[i].checked;
+                                    }
+                                    document.getElementById('ApproveOrder_submitButton_button').disabled = !enabled;
+                                    }
+                                </script>]]>
+                            </text>
+                            <text type="vuet,qvt" location="component://SimpleScreens/template/order/OrderDetailApproveWarningsScript.qvt.ftl"/>
+                        </render-mode>
+                        <section-iterate name="ApproveOrderDialog" list="approveWarnings" entry="approveWarning">
+                            <widgets>
+                                <label type="p" text="${approveWarning}"/>
+                            </widgets>
+                        </section-iterate>
+                        <section-iterate name="ApproveOrderImportantWarnings" list="importantApproveWarnings" entry="importantWarning">
+                            <widgets>
+                                <render-mode>
+                                    <!-- Checkbox with onchange="WarningsOverriddenBeforeApprove-->
+                                    <text type="html"><![CDATA[
+                                       <input type='checkbox' name='cbox' onchange='ImportantWarningsOverriddenBeforeApproval()'>  ${importantWarning} </input></br>
+                                   ]]></text>
+                                    <!--  Checkbox with onchange="window.WarningsOverriddenBeforeApprove"-->
+                                    <text type="vuet,qvt"><![CDATA[
+                                       <input type='checkbox' name='cbox' onchange='window.ImportantWarningsOverriddenBeforeApproval()'>  ${importantWarning} </input></br>
+                                   ]]></text>
+                                </render-mode>
+                            </widgets>
+                        </section-iterate>
+
+
+                        <form-single name="ApproveOrder" transition="approveOrder">
+                            <hidden-parameters>
+                                <parameter name="orderId"/>
+                            </hidden-parameters>
+                            <field name="submitButton" condition="ec.user.hasPermission('ORDER_APPROVE')">
+                                <default-field title=" "><link url="approveOrder" text="Approve Order Anyway" link-type="button"
+                                                      condition="ec.user.hasPermission('ORDER_APPROVE')"/>
+                                </default-field>
+                            </field>
+                        </form-single>
+
+                        <render-mode>
+                            <text type="html"><![CDATA[
+                                <script type="text/javascript">ImportantWarningsOverriddenBeforeApproval();</script>
+                            ]]></text>
+                        </render-mode>
+
+<!--                            <link url="approveOrder" text="Approve Order Anyway" link-type="hidden-form"-->
+<!--                                                            condition="ec.user.hasPermission('ORDER_APPROVE')"/>-->
+                    <!-- FORM LIST INSIDE THE POP-UP -->
                     </container-dialog>
                 </widgets></section>
 
