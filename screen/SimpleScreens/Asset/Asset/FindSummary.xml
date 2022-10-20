@@ -45,7 +45,11 @@ along with this software (see the LICENSE.md file). If not, see
         <!-- ReceiveAssetForm: Rejection reasons -->
         <service-call name="org.moqui.impl.BasicServices.find#Enumeration" in-map="[enumTypeId:'RejectionReason']" out-map="reasonOut"/>
     </actions>
+    <parameter name="previousScrollPosition"/>
     <widgets>
+<!--        Field to keep scroll position-->
+        <label text="${previousScrollPosition}" type="p hidden='' id='scrollP'"/>
+        
         <link url="../FindAsset" text="Find Individual Assets"/>
         <link url="../SelectAsset" text="Move Asset"/>
         <link url="../../Container" text="Containers"/>
@@ -300,5 +304,15 @@ along with this software (see the LICENSE.md file). If not, see
             <!-- <form-list-column><field-ref name="physicalChange"/></form-list-column> -->
             <form-list-column><field-ref name="moveLink"/></form-list-column>
         </form-list>
+
+        <render-mode>
+            <text type="any">
+                <![CDATA[
+                    <script>
+                        window.scroll(0,document.getElementById('scrollP').textContent);
+                    </script>
+                ]]>
+            </text>
+        </render-mode>
     </widgets>
 </screen>
