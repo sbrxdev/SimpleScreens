@@ -35,7 +35,9 @@ along with this software (see the LICENSE.md file). If not, see
         <service-call name="mantle.QuickItemsServices.OrderServices.add#OrderProductQuantity" multi="true"
                       in-map="context + [addToQuantity:false, requireInventory:false, quantity:0, customerPartyId:null]"/>
         <actions><log message="Order ${orderId} setItemQuantities parameters: ${ec.web.requestParameters}"/></actions>
-        <default-response url="."/>
+        <default-response url=".">
+               <parameter name="previousScrollPosition" from="currentScrollP_0"/>
+        </default-response>
     </transition>
 
     <transition name="deleteItem">
@@ -59,7 +61,7 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
         <default-response url="."/>
     </transition>
-
+    <parameter name="previousScrollPosition"/>
     <actions>
         <entity-find-one entity-name="mantle.order.OrderHeader" value-field="orderHeader"/>
 
@@ -132,6 +134,7 @@ along with this software (see the LICENSE.md file). If not, see
     </actions>
 
     <widgets>
+        <label text="${previousScrollPosition}" type="p hidden='' id='scrollP'"/>
         <!-- not needed, now in tab: <link url="../OrderDetail" text="Back to Order ${orderId}"/> -->
         <form-single name="QuickItemOptions" transition=".">
             <field name="orderId"><default-field><hidden/></default-field></field>
@@ -195,6 +198,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </drop-down>
                     </default-field>
                 </field>
+
                 <field name="requiredByDate"><default-field><date-time format="yyyy-MM-dd HH:mm"/></default-field></field>
                 <field name="submitButton"><default-field title="Add"><submit/></default-field></field>
             </form-single>
@@ -313,8 +317,41 @@ along with this software (see the LICENSE.md file). If not, see
                     </conditional-field>
                     <default-field title=""/>
                 </field>
+                <field name="currentScrollP" from="0">
+                    <default-field><hidden/></default-field>
+                </field>
                 <field name="submitButton"><default-field title="Save Changes"><submit/></default-field></field>
+
             </form-list>
         </widgets></section>
+        <!-- TODO correct function to add value to element -->
+
+        <render-mode><text type="any"><![CDATA[
+                                <script type = "text/javascript">
+                                    window.setYScrollPosition = function() {
+                                      document.getElementById("QuickItemList_currentScrollP_0").value = window.scrollY;
+                                    }
+
+                                    let i = 0   ;
+                                    let inputF = document.getElementById("QuickItemList_quantity_"+i);
+                                    do {
+                                        //inputF.oninput = setYScrollPosition();
+                                        inputF.addEventListener("input",setYScrollPosition);
+                                        //inputF.oninput = alert("sdgsdf");
+                                        i = i+1;
+                                        inputF = document.getElementById("QuickItemList_quantity_"+i);
+
+                                    }while (inputF != null);
+
+
+                                    //document.getElementById("QuickItemList_submitButton").onclick= window.setYScrollPosition();
+                                    document.getElementById("QuickItemList").onsubmit = window.setYScrollPosition();
+                                    //document.getElementById("QuickItemList").onsubmit = alert("funciono");
+
+                                    window.scroll(0,document.getElementById('scrollP').textContent);
+                                </script>
+                             ]]>
+        </text>
+        </render-mode>
     </widgets>
 </screen>
