@@ -335,18 +335,12 @@ along with this software (see the LICENSE.md file). If not, see
                                     let i = 0   ;
                                     let inputF = document.getElementById("QuickItemList_quantity_"+i);
                                     do {
-                                        //inputF.oninput = setYScrollPosition();
                                         inputF.addEventListener("input",setYScrollPosition);
-                                        //inputF.oninput = alert("sdgsdf");
                                         i = i+1;
                                         inputF = document.getElementById("QuickItemList_quantity_"+i);
-
                                     }while (inputF != null);
 
-
-                                    //document.getElementById("QuickItemList_submitButton").onclick= window.setYScrollPosition();
                                     document.getElementById("QuickItemList").onsubmit = window.setYScrollPosition();
-                                    //document.getElementById("QuickItemList").onsubmit = alert("funciono");
 
                                     window.scroll(0,document.getElementById('scrollP').textContent);
                                 </script>
