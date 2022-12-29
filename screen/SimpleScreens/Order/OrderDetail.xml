@@ -16,6 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
         default-menu-title="Order Detail" default-menu-index="1">
 
     <parameter name="orderId" required="true"/>
+    <parameter name="previousScrollPosition"/>
 
     <transition name="editParty"><default-response url="//${appRoot}/Party/EditParty"/></transition>
     <transition name="editSupplier"><default-response url="//${appRoot}/Supplier/EditSupplier"/></transition>
@@ -123,8 +124,12 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="deleteOrderPartParty"><service-call name="delete#mantle.order.OrderPartParty"/>
         <default-response url="."/></transition>
 
-    <transition name="addProductItem"><service-call name="mantle.order.OrderServices.add#OrderProductQuantity"/>
-        <default-response url="."/></transition>
+    <transition name="addProductItem">
+        <service-call name="mantle.order.OrderServices.add#OrderProductQuantity"/>
+        <default-response url=".">
+            <parameter name="previousScrollPosition" from="currentScrollPosition"/>
+        </default-response>
+    </transition>
     <transition name="createItem"><service-call name="mantle.order.OrderServices.create#OrderItem"/>
         <default-response url="."/></transition>
     <transition name="updateItem"><service-call name="mantle.order.OrderServices.update#OrderItem"/>
@@ -187,6 +192,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.order.OrderInfoServices.check#OrderPreApprove" in-map="[orderId:orderId]" out-map="context"/></if>
     </actions>
     <widgets>
+        <label text="${previousScrollPosition}" type="p hidden='' id='scrollP'"/>
         <section name="OrderHeaderSection"><widgets>
             <container-row><row-col lg="6">
                 <container-row><row-col sm="6">
@@ -1148,11 +1154,13 @@ along with this software (see the LICENSE.md file). If not, see
 
             <section name="AddItemsSection" condition="orderPartInfo.partEditable"><widgets>
                 <container-dialog id="AddProductItemContainer" button-text="Add Product Item">
+
                     <form-single name="AddProductItemForm" transition="addProductItem" focus-field="productId">
                         <field name="orderId"><default-field><hidden/></default-field></field>
                         <field name="orderPartSeqId" from="orderPartInfo.orderPart.orderPartSeqId"><default-field><hidden/></default-field></field>
                         <field name="updateExisting"><default-field><hidden default-value="false"/></default-field></field>
                         <field name="requireInventory"><default-field><hidden default-value="false"/></default-field></field>
+                        <field name="currentScrollPosition" from="0"><default-field><hidden/></default-field></field>
 
                         <field name="assetClassEnumId"><default-field title="Asset Class">
                             <drop-down allow-empty="true" no-current-selected-key="AsClsInventoryFin">
@@ -1195,7 +1203,29 @@ along with this software (see the LICENSE.md file). If not, see
 
                         <field name="submitButton"><default-field title="Add"><submit/></default-field></field>
                     </form-single>
+
+                    <render-mode>
+                        <text type="any"><![CDATA[
+                            <script>
+                                window.setYScrollPosition_addProdItem${orderPartSeqId} = function() {
+
+                                    document.getElementById("AddProductItemForm_currentScrollPosition_"+(${orderPartSeqId}-1)).value = window.scrollY;
+
+                                }
+
+                                let inputF = document.getElementById("AddProductItemForm_"+(${orderPartSeqId}-1)+"_submitButton_"+(${orderPartSeqId}-1));
+                                inputF.addEventListener("click", setYScrollPosition_addProdItem${orderPartSeqId});
+
+
+
+                            </script>
+                        ]]></text>
+                    </render-mode>
+
+
                 </container-dialog>
+
+
                 <container-dialog id="AddOtherItemContainer" button-text="Add Other Item">
                     <form-single name="AddOtherItemForm" transition="createItem" focus-field="itemTypeEnumId">
                         <field name="orderId"><default-field><hidden/></default-field></field>
@@ -1551,5 +1581,14 @@ along with this software (see the LICENSE.md file). If not, see
             </form-list>
         </widgets></section-iterate>
         <text type="html,vuet"><![CDATA[<script>$(function () { $('[data-toggle="popover"]').popover({ sanitize:false, html:true, trigger:"hover click" }); })</script>]]></text>
+        <render-mode>
+            <text type="any">
+                <![CDATA[
+                    <script>
+                        window.scroll(0,document.getElementById('scrollP').textContent);
+                    </script>
+                ]]>
+            </text>
+        </render-mode>
     </widgets>
 </screen>
