@@ -131,7 +131,10 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
     </transition>
     <transition name="createItem"><service-call name="mantle.order.OrderServices.create#OrderItem"/>
-        <default-response url="."/></transition>
+        <default-response url=".">
+            <parameter name="previousScrollPosition" from="currentScrollPosition"/>
+        </default-response>
+    </transition>
     <transition name="updateItem"><service-call name="mantle.order.OrderServices.update#OrderItem"/>
         <default-response url="."/></transition>
     <transition name="deleteItem"><service-call name="mantle.order.OrderServices.delete#OrderItem"/>
@@ -1228,6 +1231,7 @@ along with this software (see the LICENSE.md file). If not, see
 
                 <container-dialog id="AddOtherItemContainer" button-text="Add Other Item">
                     <form-single name="AddOtherItemForm" transition="createItem" focus-field="itemTypeEnumId">
+                        <field name="currentScrollPosition" from="0"><default-field><hidden/></default-field></field>
                         <field name="orderId"><default-field><hidden/></default-field></field>
                         <field name="orderPartSeqId" from="orderPartInfo.orderPart.orderPartSeqId"><default-field><hidden/></default-field></field>
                         <field name="requireInventory"><default-field><hidden default-value="false"/></default-field></field>
@@ -1250,6 +1254,23 @@ along with this software (see the LICENSE.md file). If not, see
 
                         <field name="submitButton"><default-field title="Add"><submit/></default-field></field>
                     </form-single>
+                    <render-mode>
+                        <text type="any"><![CDATA[
+                            <script>
+                                window.setYScrollPosition_addOtherItem${orderPartSeqId} = function() {
+
+                                    document.getElementById("AddOtherItemForm_currentScrollPosition_"+(${orderPartSeqId}-1)).value = window.scrollY;
+
+                                }
+
+                                let inputF = document.getElementById("AddOtherItemForm_"+(${orderPartSeqId}-1)+"_submitButton_"+(${orderPartSeqId}-1));
+                                inputF.addEventListener("click", setYScrollPosition_addOtherItem${orderPartSeqId});
+
+
+
+                            </script>
+                        ]]></text>
+                    </render-mode>
                 </container-dialog>
 
                 <link url="../QuickItems" text="Quick Add Items"/>
