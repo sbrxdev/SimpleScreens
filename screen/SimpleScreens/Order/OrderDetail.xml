@@ -106,7 +106,10 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="createOrderPart"><service-call name="mantle.order.OrderServices.create#OrderPart"/>
         <default-response url="."/></transition>
     <transition name="updateOrderPart"><service-call name="mantle.order.OrderServices.update#OrderPart"/>
-        <default-response url="."/></transition>
+        <default-response url=".">
+            <parameter name="previousScrollPosition" from="currentScrollPosition"/>
+        </default-response>
+    </transition>
 
     <transition name="addOrderPartPayment"><service-call name="mantle.order.OrderServices.add#OrderPartPayment"/>
         <default-response url="."/></transition>
@@ -728,6 +731,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <section name="EditPartSection" condition="orderPartInfo.partEditable"><widgets>
                         <container-dialog id="EditPartDialog" button-text="Edit Part ${orderPart.orderPartSeqId}" width="960">
                             <form-single name="EditPartForm" transition="updateOrderPart" map="orderPart">
+                                <field name="currentScrollPosition" from="0"><default-field><hidden/></default-field></field>
                                 <field name="orderId"><default-field><hidden/></default-field></field>
                                 <field name="orderPartSeqId"><default-field><hidden/></default-field></field>
                                 <field name="customerPartyId"><conditional-field title="Customer" condition="orderPartInfo.isVendorInternalOrg">
@@ -778,6 +782,22 @@ along with this software (see the LICENSE.md file). If not, see
                                 </default-field></field>
                                 <field name="submitButton"><default-field title="Update"><submit/></default-field></field>
                             </form-single>
+                            <render-mode>
+                                <text type="any"><![CDATA[
+                                    <script>
+                                        window.setYScrollPosition_editPart${orderPartSeqId} = function() {
+
+                                            document.getElementById("EditPartForm_currentScrollPosition_"+(${orderPartSeqId}-1)).value = window.scrollY;
+
+                                        }
+
+                                        document.getElementById("EditPartForm_"+(${orderPartSeqId}-1)+"_submitButton_"+(${orderPartSeqId}-1)).addEventListener("click", setYScrollPosition_editPart${orderPartSeqId});
+
+
+
+                                    </script>
+                                ]]></text>
+                            </render-mode>
                         </container-dialog>
                     </widgets><fail-widgets>
                         <container-dialog id="EditPartNonEdDialog" button-text="Edit Part ${orderPart.orderPartSeqId}" width="960">
