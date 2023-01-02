@@ -123,7 +123,10 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="editReturn"><default-response url="//${appRoot}/Return/EditReturn"/></transition>
 
     <transition name="createOrderPartParty"><service-call name="create#mantle.order.OrderPartParty"/>
-        <default-response url="."/></transition>
+        <default-response url=".">
+            <parameter name="previousScrollPosition" from="currentScrollPosition"/>
+        </default-response>
+    </transition>
     <transition name="deleteOrderPartParty"><service-call name="delete#mantle.order.OrderPartParty"/>
         <default-response url="."/></transition>
 
@@ -828,6 +831,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </fail-widgets></section>
                     <container-dialog id="AddPartPartyDialog" button-text="Add Party">
                         <form-single name="CreateOrderPartParty" transition="createOrderPartParty" map="orderPart">
+                            <field name="currentScrollPosition" from="0"><default-field><hidden/></default-field></field>
                             <field name="orderId"><default-field><hidden/></default-field></field>
                             <field name="orderPartSeqId"><default-field><hidden/></default-field></field>
                             <field name="partyId"><default-field title="Party"><drop-down>
@@ -842,6 +846,24 @@ along with this software (see the LICENSE.md file). If not, see
                             </default-field></field>
                             <field name="submitButton"><default-field title="Add"><submit/></default-field></field>
                         </form-single>
+                        <render-mode>
+                            <text type="any"><![CDATA[
+                             <script>
+                                 window.setYScrollPosition_createOrderPartParty${orderPartSeqId} = function() {
+
+                                     document.getElementById("CreateOrderPartParty_currentScrollPosition_"+(${orderPartSeqId}-1)).value = window.scrollY;
+
+                                 }
+
+                                 let inputF = document.getElementById("CreateOrderPartParty_"+(${orderPartSeqId}-1)+"_submitButton_"+(${orderPartSeqId}-1));
+                                 inputF.addEventListener("click", setYScrollPosition_createOrderPartParty${orderPartSeqId});
+
+
+
+                             </script>
+                         ]]></text>
+                        </render-mode>
+
                     </container-dialog>
 
                     <link url="invoiceOrderPart" text="Create Invoice" link-type="hidden-form"
