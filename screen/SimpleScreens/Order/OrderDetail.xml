@@ -99,7 +99,10 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
 
     <transition name="setOrderBillingShippingInfo"><service-call name="mantle.order.OrderServices.set#OrderBillingShippingInfo"/>
-        <default-response url="."/></transition>
+        <default-response url=".">
+            <parameter name="previousScrollPosition" from="currentScrollPosition"/>
+        </default-response>
+    </transition>
     <transition name="validateAddress"><service-call name="mantle.shipment.CarrierServices.validate#PostalAddress"/>
         <default-response url="."/></transition>
 
@@ -1185,6 +1188,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container type="hr"/>
 
                         <form-single name="SetOrderInfoForm" transition="setOrderBillingShippingInfo" map="orderPartInfo.orderPart">
+                            <field name="currentScrollPosition" from="0"><default-field><hidden/></default-field></field>
                             <field name="orderId"><default-field><hidden/></default-field></field>
                             <field name="orderPartSeqId"><default-field><hidden/></default-field></field>
                             <field name="paymentMethodId"><default-field><hidden/></default-field></field>
@@ -1213,6 +1217,23 @@ along with this software (see the LICENSE.md file). If not, see
                                 <default-field><ignored/></default-field>
                             </field>
                         </form-single>
+                        <render-mode>
+                            <text type="any"><![CDATA[
+                                <script>
+                                    window.setYScrollPosition_SetOrderInfoForm${orderPartSeqId} = function() {
+
+                                        document.getElementById("SetOrderInfoForm_currentScrollPosition_"+(${orderPartSeqId}-1)).value = window.scrollY;
+
+                                    }
+
+                                    let inputF = document.getElementById("SetOrderInfoForm_"+(${orderPartSeqId}-1)+"_submitButton_"+(${orderPartSeqId}-1));
+                                    inputF.addEventListener("click", setYScrollPosition_SetOrderInfoForm${orderPartSeqId});
+
+
+
+                                </script>
+                            ]]></text>
+                        </render-mode>
                     </box-body></container-box>
                 </row-col>
             </container-row>
