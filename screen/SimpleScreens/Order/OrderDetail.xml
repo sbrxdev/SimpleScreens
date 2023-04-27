@@ -1361,12 +1361,14 @@ along with this software (see the LICENSE.md file). If not, see
                 <link url="recalcOrderPartItemAmounts" text="Re-Calc Prices"
                         confirmation="Re-calculate price for each Item and reset to calculated price?"/>
 
+                <label text=""
+
                 <link url="updateOrderPart" text="Ship Calc" btn-type="danger" icon="fa fa-remove"
                         condition="orderPart.disableShippingCalc == 'Y'"
-                        parameter-map="[orderId:orderId, orderPartSeqId:orderPart.orderPartSeqId, disableShippingCalc:'N']"/>
+                        parameter-map="[orderId:orderId, orderPartSeqId:orderPart.orderPartSeqId, disableShippingCalc:'N', previousScrollPosition: 200]"/>
                 <link url="updateOrderPart" text="Ship Calc" btn-type="success" icon="fa fa-check"
                         condition="orderPart.disableShippingCalc != 'Y'"
-                        parameter-map="[orderId:orderId, orderPartSeqId:orderPart.orderPartSeqId, disableShippingCalc:'Y']"/>
+                        parameter-map="[orderId:orderId, orderPartSeqId:orderPart.orderPartSeqId, disableShippingCalc:'Y', previousScrollPosition: 300]"/>
 
                 <link url="updateOrderPart" text="Tax Calc" btn-type="danger" icon="fa fa-remove"
                         condition="orderPart.disableTaxCalc == 'Y'"
