@@ -46,6 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
             <field name="currentScrollPosition" from="0"><default-field><hidden/></default-field></field>
             <field name="orderId"><default-field><hidden/></default-field></field>
         </form-single>
+        <!-- Was getting some weird error in localhost. Works in staging -->
         <render-mode>
             <text><![CDATA[
                 <script>
