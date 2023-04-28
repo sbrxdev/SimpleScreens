@@ -1361,11 +1361,21 @@ along with this software (see the LICENSE.md file). If not, see
                 <link url="recalcOrderPartItemAmounts" text="Re-Calc Prices"
                         confirmation="Re-calculate price for each Item and reset to calculated price?"/>
 
-                <label text=""
+<!--                <label type='p id="calcsScrollP" name="calcsScrollP"' text="49"/>-->
+                <!-- TODO build a form single that includes scroll position and same parameters as this -->
+<!--                <link url="updateOrderPart" text="Ship Calc" btn-type="danger" icon="fa fa-remove"-->
+<!--                        condition="orderPart.disableShippingCalc == 'Y'"-->
+<!--                        parameter-map="[orderId:orderId, orderPartSeqId:orderPart.orderPartSeqId, disableShippingCalc:'N',-->
+<!--                                        previousScrollPosition: 200]"/>-->
+                <form-single name="calcPrice" transition="updateOrderPart">
+                    <field name="orderId" from="orderId"/>
+                    <field name="disableShippingCalc" from="N"/>
+                    <field name="submit"><default-field>
+                        <submit type="danger" icon="fa fa-remove"/>
+                    </default-field></field>
+                </form-single>
 
-                <link url="updateOrderPart" text="Ship Calc" btn-type="danger" icon="fa fa-remove"
-                        condition="orderPart.disableShippingCalc == 'Y'"
-                        parameter-map="[orderId:orderId, orderPartSeqId:orderPart.orderPartSeqId, disableShippingCalc:'N', previousScrollPosition: 200]"/>
+                
                 <link url="updateOrderPart" text="Ship Calc" btn-type="success" icon="fa fa-check"
                         condition="orderPart.disableShippingCalc != 'Y'"
                         parameter-map="[orderId:orderId, orderPartSeqId:orderPart.orderPartSeqId, disableShippingCalc:'Y', previousScrollPosition: 300]"/>
