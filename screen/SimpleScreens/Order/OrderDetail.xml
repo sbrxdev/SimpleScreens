@@ -1363,22 +1363,32 @@ along with this software (see the LICENSE.md file). If not, see
 
 <!--                <label type='p id="calcsScrollP" name="calcsScrollP"' text="49"/>-->
                 <!-- TODO build a form single that includes scroll position and same parameters as this -->
-<!--                <link url="updateOrderPart" text="Ship Calc" btn-type="danger" icon="fa fa-remove"-->
-<!--                        condition="orderPart.disableShippingCalc == 'Y'"-->
-<!--                        parameter-map="[orderId:orderId, orderPartSeqId:orderPart.orderPartSeqId, disableShippingCalc:'N',-->
-<!--                                        previousScrollPosition: 200]"/>-->
+
                 <form-single name="calcPrice" transition="updateOrderPart">
-                    <field name="orderId" from="orderId"/>
-                    <field name="disableShippingCalc" from="N"/>
-                    <field name="submit"><default-field>
-                        <submit type="danger" icon="fa fa-remove"/>
-                    </default-field></field>
+                    <field name="orderId"><default-field><hidden/></default-field></field>
+                    <field name="orderPartSeqId" from="orderPart.orderPartSeqId"><default-field><hidden/></default-field></field>
+                    <field name="disableShippingCalc"><conditional-field condition="orderPart.disableShippingCalc == 'Y'"><hidden default-value="N"/></conditional-field>
+                            <conditional-field condition="orderPart.disableShippingCalc == 'N'"><hidden default-value="Y"/></conditional-field></field>
+                    <field name="submit">
+                        <conditional-field condition="orderPart.disableShippingCalc == 'Y'">
+                            <submit type="danger" icon="fa fa-remove" text="Ship Calc"/>
+                        </conditional-field>
+                        <conditional-field condition="orderPart.disableShippingCalc == 'N'">
+                            <submit type="success" icon="fa fa-check" text="Ship Calc"/>
+                        </conditional-field>
+
+                    </field>
                 </form-single>
 
-                
-                <link url="updateOrderPart" text="Ship Calc" btn-type="success" icon="fa fa-check"
-                        condition="orderPart.disableShippingCalc != 'Y'"
-                        parameter-map="[orderId:orderId, orderPartSeqId:orderPart.orderPartSeqId, disableShippingCalc:'Y', previousScrollPosition: 300]"/>
+<!--                    <link url="updateOrderPart" text="Ship Calc" btn-type="danger" icon="fa fa-remove"-->
+<!--                                        condition="orderPart.disableShippingCalc == 'Y'"-->
+<!--                                        parameter-map="[orderId:orderId, orderPartSeqId:orderPart.orderPartSeqId, disableShippingCalc:'N',-->
+<!--                                                        previousScrollPosition: 200]"/>-->
+
+<!--                -->
+<!--                <link url="updateOrderPart" text="Ship Calc" btn-type="success" icon="fa fa-check"-->
+<!--                        condition="orderPart.disableShippingCalc != 'Y'"-->
+<!--                        parameter-map="[orderId:orderId, orderPartSeqId:orderPart.orderPartSeqId, disableShippingCalc:'Y', previousScrollPosition: 300]"/>-->
 
                 <link url="updateOrderPart" text="Tax Calc" btn-type="danger" icon="fa fa-remove"
                         condition="orderPart.disableTaxCalc == 'Y'"
