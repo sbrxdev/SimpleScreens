@@ -275,6 +275,8 @@ along with this software (see the LICENSE.md file). If not, see
             <order-by field-name="description,printerName"/></entity-find>
     </actions>
     <widgets>
+        <!-- To keep scroll position on select transitions -->
+        <label text="${previousScrollPosition}" type="p hidden='' id='scrollP'"/>
         <container-row><row-col md="6">
             <label text="${isIncoming ? 'Incoming' : (isOutgoing ? 'Outgoing' : (isTransfer ? 'Transfer' : 'Unknown Type'))} Shipment #${shipmentId}" type="h4"/>
 
@@ -958,5 +960,15 @@ along with this software (see the LICENSE.md file). If not, see
                 <section-include name="PackageListSection" location="component://SimpleScreens/screen/SimpleScreens/Shipment/ShipmentPackages.xml"/>
             </box-body></container-box>
         </widgets></section>
+
+        <render-mode>
+            <text type="any">
+                <![CDATA[
+                    <script>
+                        window.scroll(0,document.getElementById('scrollP').textContent);
+                    </script>
+                ]]>
+            </text>
+        </render-mode>
     </widgets>
 </screen>
