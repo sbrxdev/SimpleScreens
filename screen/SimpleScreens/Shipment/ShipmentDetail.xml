@@ -33,7 +33,10 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="editCustomer"><default-response url="//${appRoot}/Customer/EditCustomer"/></transition>
 
     <transition name="updateShipment"><service-call name="mantle.shipment.ShipmentServices.update#ShipmentAndRouteSegment"/>
-        <default-response url="."/></transition>
+        <default-response url=".">
+            <parameter name="previousScrollPosition" from="currentScrollPosition"/>
+        </default-response>
+    </transition>
 
     <transition name="scheduleShipment">
         <service-call name="update#mantle.shipment.Shipment" in-map="[shipmentId:shipmentId, statusId:'ShipScheduled']"/>
@@ -471,6 +474,8 @@ along with this software (see the LICENSE.md file). If not, see
             <form-single name="EditShipment" transition="updateShipment" map="shipment">
                 <field name="shipmentId"><default-field><hidden/></default-field></field>
 
+                <field name="currentScrollPosition" from="0"><default-field><hidden/></default-field></field>
+
                 <field name="originPostalContactMechId" from="firstRouteSegment.originPostalContactMechId">
                     <conditional-field title="Origin Address"
                             condition="isIncoming &amp;&amp; (allowUpdate || shipment.statusId == 'ShipPacked')">
@@ -606,6 +611,23 @@ along with this software (see the LICENSE.md file). If not, see
                     <field-ref name="submitButton"/>
                 </field-layout>
             </form-single>
+            <render-mode>
+                <text type="any"><![CDATA[
+                    <script>
+                        window.setYScrollPosition_updateShipment = function() {
+
+                            document.getElementById("EditShipment_currentScrollPosition").value = window.scrollY;
+
+                        }
+
+                        let inputF = document.getElementById("EditShipment_submitButton");
+                        inputF.addEventListener("click", setYScrollPosition_updateShipment);
+
+
+
+                    </script>
+                ]]></text>
+            </render-mode>
 
             <!-- deprecated, main form now always displays with more conditional fields:
                 <container type="dl" style="dl-horizontal">
