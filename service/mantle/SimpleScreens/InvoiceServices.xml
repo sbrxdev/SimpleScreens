@@ -65,7 +65,6 @@
         </entity-find>
         <set field="topItemList" from="invoiceItemList.findAll({ it.parentItemSeqId == null })"/>
 
-        <log message="\n\nThe fucking top item list is: \n ${topItemList}\n\n"/>
 
         <entity-find entity-name="mantle.account.invoice.InvoiceItem" list="adjustmentItemList">
             <econdition field-name="invoiceId"/>
@@ -183,7 +182,7 @@
             <iterate list="packageIds" entry="packageId">
                 <set field="packageInfo" from="[:]"/>
                 <set field="packageInfo.packageId" from="packageId"/>
-                <set field="packageInfo.trackingCode" from="shipmentPackageRoutes.find{it.shipmentPackageSeqId == packageId &amp;&amp; it.shipmentId == shipmentId}.trackingCode"/>
+                <set field="packageInfo.trackingCode" from="shipmentPackageRoutes.find{it.shipmentPackageSeqId == packageId &amp;&amp; it.shipmentId == shipmentId}.trackingCode?:''"/>
                 <entity-find-one  entity-name="mantle.shipment.ShipmentPackage" value-field="shipmentPackage">
                     <field-map field-name="shipmentId" from="shipmentId"/>
                     <field-map field-name="shipmentPackageSeqId" from="packageId"/>
@@ -193,8 +192,8 @@
                 </entity-find-one>
 <!--                <entity-find-one entity-name="" value-field=""-->
 <!--                <set field="packageInfo.weightTxt" from="ec.l10n.format(shipmentPackage.weight, shipmentPackage.weightUomId)"/>-->
-                <set field="packageInfo.weightTxt" from="shipmentPackage.weight+ uom?.description?: ''"/>
-                <set field="packagesTotalW" from="packagesTotalW + shipmentPackage.weight"/>
+                <set field="packageInfo.weightTxt" from="(shipmentPackage.weight?:'') + (uom?.description?:'')"/>
+                <set field="packagesTotalW" from="packagesTotalW + (shipmentPackage.weight?: 0)"/>
                 <script>
 
                     packagesInfo.add(packageInfo);
