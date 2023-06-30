@@ -16,6 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
         default-menu-title="Shipment" default-menu-index="1">
 
     <parameter name="shipmentId" required="true"/>
+    <parameter name="previousScrollPosition"/>
 
     <transition name="packShipmentScreen"><default-response url="//${appRoot}/Shipping/PackShipment"/></transition>
     <transition name="orderDetail"><default-response url="//${appRoot}/Order/OrderDetail"/></transition>
@@ -33,7 +34,10 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="editCustomer"><default-response url="//${appRoot}/Customer/EditCustomer"/></transition>
 
     <transition name="updateShipment"><service-call name="mantle.shipment.ShipmentServices.update#ShipmentAndRouteSegment"/>
-        <default-response url="."/></transition>
+        <default-response url=".">
+            <parameter name="previousScrollPosition" from="currentScrollPosition"/>
+        </default-response>
+    </transition>
 
     <transition name="scheduleShipment">
         <service-call name="update#mantle.shipment.Shipment" in-map="[shipmentId:shipmentId, statusId:'ShipScheduled']"/>
@@ -89,7 +93,10 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="packShipmentProductScan"><service-call name="mantle.shipment.ShipmentServices.pack#ShipmentProductScan"/>
         <default-response url="."/></transition>
     <transition name="packItem"><service-call name="mantle.shipment.ShipmentServices.pack#ShipmentProduct"/>
-        <default-response url="."/></transition>
+        <default-response url=".">
+            <parameter name="previousScrollPosition" from="currentScrollPosition"/>
+        </default-response>
+    </transition>
     <transition name="packItemSource"><service-call name="mantle.shipment.ShipmentServices.pack#ShipmentItemSource"/>
         <default-response url="."/></transition>
 
@@ -110,7 +117,10 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="deletePackage"><service-call name="mantle.shipment.ShipmentServices.delete#ShipmentPackage"/>
         <default-response url="."/></transition>
     <transition name="updatePackageAndRouteSeg"><service-call name="mantle.shipment.ShipmentServices.update#ShipmentPackageAndRouteSeg"/>
-        <default-response url="."/></transition>
+        <default-response url=".">
+            <parameter name="previousScrollPosition" from="currentScrollPosition"/>
+        </default-response>
+    </transition>
     <transition name="updatePackageContent"><service-call name="mantle.shipment.ShipmentServices.update#ShipmentPackageContent"/>
         <default-response url="."/></transition>
     <transition name="createShipmentAutoPackages"><service-call name="mantle.shipment.ShipmentServices.create#ShipmentAutoPackages"/>
@@ -275,6 +285,8 @@ along with this software (see the LICENSE.md file). If not, see
             <order-by field-name="description,printerName"/></entity-find>
     </actions>
     <widgets>
+        <!-- To keep scroll position on select transitions -->
+        <label text="${previousScrollPosition}" type="p hidden='' id='scrollP'"/>
         <container-row><row-col md="6">
             <label text="${isIncoming ? 'Incoming' : (isOutgoing ? 'Outgoing' : (isTransfer ? 'Transfer' : 'Unknown Type'))} Shipment #${shipmentId}" type="h4"/>
 
@@ -469,6 +481,8 @@ along with this software (see the LICENSE.md file). If not, see
             <form-single name="EditShipment" transition="updateShipment" map="shipment">
                 <field name="shipmentId"><default-field><hidden/></default-field></field>
 
+                <field name="currentScrollPosition" from="0"><default-field><hidden/></default-field></field>
+
                 <field name="originPostalContactMechId" from="firstRouteSegment.originPostalContactMechId">
                     <conditional-field title="Origin Address"
                             condition="isIncoming &amp;&amp; (allowUpdate || shipment.statusId == 'ShipPacked')">
@@ -604,6 +618,23 @@ along with this software (see the LICENSE.md file). If not, see
                     <field-ref name="submitButton"/>
                 </field-layout>
             </form-single>
+            <render-mode>
+                <text type="any"><![CDATA[
+                    <script>
+                        window.setYScrollPosition_updateShipment = function() {
+
+                            document.getElementById("EditShipment_currentScrollPosition").value = window.scrollY;
+
+                        }
+
+                        let inputF = document.getElementById("EditShipment_submitButton");
+                        inputF.addEventListener("click", setYScrollPosition_updateShipment);
+
+
+
+                    </script>
+                ]]></text>
+            </render-mode>
 
             <!-- deprecated, main form now always displays with more conditional fields:
                 <container type="dl" style="dl-horizontal">
@@ -958,5 +989,15 @@ along with this software (see the LICENSE.md file). If not, see
                 <section-include name="PackageListSection" location="component://SimpleScreens/screen/SimpleScreens/Shipment/ShipmentPackages.xml"/>
             </box-body></container-box>
         </widgets></section>
+
+        <render-mode>
+            <text type="any">
+                <![CDATA[
+                    <script>
+                        window.scroll(0,document.getElementById('scrollP').textContent);
+                    </script>
+                ]]>
+            </text>
+        </render-mode>
     </widgets>
 </screen>

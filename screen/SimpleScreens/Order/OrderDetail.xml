@@ -16,6 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
         default-menu-title="Order Detail" default-menu-index="1">
 
     <parameter name="orderId" required="true"/>
+    <parameter name="previousScrollPosition"/>
 
     <transition name="editParty"><default-response url="//${appRoot}/Party/EditParty"/></transition>
     <transition name="editSupplier"><default-response url="//${appRoot}/Supplier/EditSupplier"/></transition>
@@ -106,17 +107,26 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
 
     <transition name="setOrderBillingShippingInfo"><service-call name="mantle.order.OrderServices.set#OrderBillingShippingInfo"/>
-        <default-response url="."/></transition>
+        <default-response url=".">
+            <parameter name="previousScrollPosition" from="currentScrollPosition"/>
+        </default-response>
+    </transition>
     <transition name="validateAddress"><service-call name="mantle.shipment.CarrierServices.validate#PostalAddress"/>
         <default-response url="."/></transition>
 
     <transition name="createOrderPart"><service-call name="mantle.order.OrderServices.create#OrderPart"/>
         <default-response url="."/></transition>
     <transition name="updateOrderPart"><service-call name="mantle.order.OrderServices.update#OrderPart"/>
-        <default-response url="."/></transition>
+        <default-response url=".">
+            <parameter name="previousScrollPosition" from="currentScrollPosition"/>
+        </default-response>
+    </transition>
 
     <transition name="addOrderPartPayment"><service-call name="mantle.order.OrderServices.add#OrderPartPayment"/>
-        <default-response url="."/></transition>
+        <default-response url=".">
+            <parameter name="previousScrollPosition" from="currentScrollPosition"/>
+        </default-response>
+    </transition>
     <transition name="updatePayment"><service-call name="mantle.account.PaymentServices.update#Payment"/>
         <default-response url="."/></transition>
     <transition name="gatewayAuthorize"><service-call name="mantle.account.PaymentServices.authorize#SinglePayment"/>
@@ -127,14 +137,24 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="editReturn"><default-response url="//${appRoot}/Return/EditReturn"/></transition>
 
     <transition name="createOrderPartParty"><service-call name="create#mantle.order.OrderPartParty"/>
-        <default-response url="."/></transition>
+        <default-response url=".">
+            <parameter name="previousScrollPosition" from="currentScrollPosition"/>
+        </default-response>
+    </transition>
     <transition name="deleteOrderPartParty"><service-call name="delete#mantle.order.OrderPartParty"/>
         <default-response url="."/></transition>
 
-    <transition name="addProductItem"><service-call name="mantle.order.OrderServices.add#OrderProductQuantity"/>
-        <default-response url="."/></transition>
+    <transition name="addProductItem">
+        <service-call name="mantle.order.OrderServices.add#OrderProductQuantity"/>
+        <default-response url=".">
+            <parameter name="previousScrollPosition" from="currentScrollPosition"/>
+        </default-response>
+    </transition>
     <transition name="createItem"><service-call name="mantle.order.OrderServices.create#OrderItem"/>
-        <default-response url="."/></transition>
+        <default-response url=".">
+            <parameter name="previousScrollPosition" from="currentScrollPosition"/>
+        </default-response>
+    </transition>
     <transition name="updateItem"><service-call name="mantle.order.OrderServices.update#OrderItem"/>
         <default-response url="."/></transition>
     <transition name="deleteItem"><service-call name="mantle.order.OrderServices.delete#OrderItem"/>
@@ -195,6 +215,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="simpleScreens.inputProcessing.orderScreensInputServices.check#OrderPreApprove" in-map="[orderId:orderId]" out-map="context"/></if>
     </actions>
     <widgets>
+        <label text="${previousScrollPosition}" type="p hidden='' id='scrollP'"/>
         <section name="OrderHeaderSection"><widgets>
             <container-row><row-col lg="6">
                 <container-row><row-col sm="6">
@@ -779,6 +800,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <section name="EditPartSection" condition="orderPartInfo.partEditable"><widgets>
                         <container-dialog id="EditPartDialog" button-text="Edit Part ${orderPart.orderPartSeqId}" width="960">
                             <form-single name="EditPartForm" transition="updateOrderPart" map="orderPart">
+                                <field name="currentScrollPosition" from="0"><default-field><hidden/></default-field></field>
                                 <field name="orderId"><default-field><hidden/></default-field></field>
                                 <field name="orderPartSeqId"><default-field><hidden/></default-field></field>
                                 <field name="customerPartyId"><conditional-field title="Customer" condition="orderPartInfo.isVendorInternalOrg">
@@ -829,6 +851,22 @@ along with this software (see the LICENSE.md file). If not, see
                                 </default-field></field>
                                 <field name="submitButton"><default-field title="Update"><submit/></default-field></field>
                             </form-single>
+                            <render-mode>
+                                <text type="any"><![CDATA[
+                                    <script>
+                                        window.setYScrollPosition_editPart${orderPartSeqId} = function() {
+
+                                            document.getElementById("EditPartForm_currentScrollPosition_"+(${orderPartSeqId}-1)).value = window.scrollY;
+
+                                        }
+
+                                        document.getElementById("EditPartForm_"+(${orderPartSeqId}-1)+"_submitButton_"+(${orderPartSeqId}-1)).addEventListener("click", setYScrollPosition_editPart${orderPartSeqId});
+
+
+
+                                    </script>
+                                ]]></text>
+                            </render-mode>
                         </container-dialog>
                     </widgets><fail-widgets>
                         <container-dialog id="EditPartNonEdDialog" button-text="Edit Part ${orderPart.orderPartSeqId}" width="960">
@@ -859,6 +897,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </fail-widgets></section>
                     <container-dialog id="AddPartPartyDialog" button-text="Add Party">
                         <form-single name="CreateOrderPartParty" transition="createOrderPartParty" map="orderPart">
+                            <field name="currentScrollPosition" from="0"><default-field><hidden/></default-field></field>
                             <field name="orderId"><default-field><hidden/></default-field></field>
                             <field name="orderPartSeqId"><default-field><hidden/></default-field></field>
                             <field name="partyId"><default-field title="Party"><drop-down>
@@ -873,6 +912,24 @@ along with this software (see the LICENSE.md file). If not, see
                             </default-field></field>
                             <field name="submitButton"><default-field title="Add"><submit/></default-field></field>
                         </form-single>
+                        <render-mode>
+                            <text type="any"><![CDATA[
+                             <script>
+                                 window.setYScrollPosition_createOrderPartParty${orderPartSeqId} = function() {
+
+                                     document.getElementById("CreateOrderPartParty_currentScrollPosition_"+(${orderPartSeqId}-1)).value = window.scrollY;
+
+                                 }
+
+                                 let inputF = document.getElementById("CreateOrderPartParty_"+(${orderPartSeqId}-1)+"_submitButton_"+(${orderPartSeqId}-1));
+                                 inputF.addEventListener("click", setYScrollPosition_createOrderPartParty${orderPartSeqId});
+
+
+
+                             </script>
+                         ]]></text>
+                        </render-mode>
+
                     </container-dialog>
 
                     <link url="invoiceOrderPart" text="Create Invoice" link-type="hidden-form"
@@ -1029,6 +1086,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box><box-header title="Payment Information"/><box-toolbar>
                             <container-dialog id="AddPaymentInfo" button-text="Add Payment" condition="orderPartInfo.partEditable">
                                 <form-single name="AddPaymentForm" transition="addOrderPartPayment" focus-field="paymentMethodId">
+                                    <field name="currentScrollPosition" from="0"><default-field><hidden/></default-field></field>
                                     <field name="orderId"><default-field><hidden/></default-field></field>
                                     <field name="orderPartSeqId" from="orderPartInfo.orderPart.orderPartSeqId"><default-field><hidden/></default-field></field>
 
@@ -1078,6 +1136,22 @@ along with this software (see the LICENSE.md file). If not, see
                                     </field>
                                     <field name="submitButton"><default-field title="Add"><submit/></default-field></field>
                                 </form-single>
+                                <render-mode>
+                                    <text type="any"><![CDATA[
+                                        <script>
+                                            window.setYScrollPosition_addPayment${orderPartSeqId} = function() {
+                                                let inputObj = "AddPaymentForm_currentScrollPosition_"+(${orderPartSeqId}-1);
+                                                document.getElementById(inputObj).value = window.scrollY;
+                                            }
+
+                                            let i = 0   ;
+                                            let inputF = document.getElementById("AddPaymentForm_"+(${orderPartSeqId}-1)+"_submitButton_"+(${orderPartSeqId}-1));
+                                            inputF.addEventListener("click", setYScrollPosition_addPayment${orderPartSeqId});
+
+
+                                        </script>
+                                    ]]></text>
+                                </render-mode>
                             </container-dialog>
                             <dynamic-dialog id="AddCreditCardDialog" button-text="New Credit Card"
                                     transition="UpdatePaymentMethodInfo" width="800"
@@ -1174,6 +1248,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container type="hr"/>
 
                         <form-single name="SetOrderInfoForm" transition="setOrderBillingShippingInfo" map="orderPartInfo.orderPart">
+                            <field name="currentScrollPosition" from="0"><default-field><hidden/></default-field></field>
                             <field name="orderId"><default-field><hidden/></default-field></field>
                             <field name="orderPartSeqId"><default-field><hidden/></default-field></field>
                             <field name="paymentMethodId"><default-field><hidden/></default-field></field>
@@ -1202,17 +1277,36 @@ along with this software (see the LICENSE.md file). If not, see
                                 <default-field><ignored/></default-field>
                             </field>
                         </form-single>
+                        <render-mode>
+                            <text type="any"><![CDATA[
+                                <script>
+                                    window.setYScrollPosition_SetOrderInfoForm${orderPartSeqId} = function() {
+
+                                        document.getElementById("SetOrderInfoForm_currentScrollPosition_"+(${orderPartSeqId}-1)).value = window.scrollY;
+
+                                    }
+
+                                    let inputF = document.getElementById("SetOrderInfoForm_"+(${orderPartSeqId}-1)+"_submitButton_"+(${orderPartSeqId}-1));
+                                    inputF.addEventListener("click", setYScrollPosition_SetOrderInfoForm${orderPartSeqId});
+
+
+
+                                </script>
+                            ]]></text>
+                        </render-mode>
                     </box-body></container-box>
                 </row-col>
             </container-row>
 
             <section name="AddItemsSection" condition="orderPartInfo.partEditable"><widgets>
                 <container-dialog id="AddProductItemContainer" button-text="Add Product Item">
+
                     <form-single name="AddProductItemForm" transition="addProductItem" focus-field="productId">
                         <field name="orderId"><default-field><hidden/></default-field></field>
                         <field name="orderPartSeqId" from="orderPartInfo.orderPart.orderPartSeqId"><default-field><hidden/></default-field></field>
                         <field name="updateExisting"><default-field><hidden default-value="false"/></default-field></field>
                         <field name="requireInventory"><default-field><hidden default-value="false"/></default-field></field>
+                        <field name="currentScrollPosition" from="0"><default-field><hidden/></default-field></field>
 
                         <field name="assetClassEnumId"><default-field title="Asset Class">
                             <drop-down allow-empty="true" no-current-selected-key="AsClsInventoryFin">
@@ -1255,9 +1349,32 @@ along with this software (see the LICENSE.md file). If not, see
 
                         <field name="submitButton"><default-field title="Add"><submit/></default-field></field>
                     </form-single>
+
+                    <render-mode>
+                        <text type="any"><![CDATA[
+                            <script>
+                                window.setYScrollPosition_addProdItem${orderPartSeqId} = function() {
+
+                                    document.getElementById("AddProductItemForm_currentScrollPosition_"+(${orderPartSeqId}-1)).value = window.scrollY;
+
+                                }
+
+                                let inputF = document.getElementById("AddProductItemForm_"+(${orderPartSeqId}-1)+"_submitButton_"+(${orderPartSeqId}-1));
+                                inputF.addEventListener("click", setYScrollPosition_addProdItem${orderPartSeqId});
+
+
+
+                            </script>
+                        ]]></text>
+                    </render-mode>
+
+
                 </container-dialog>
+
+
                 <container-dialog id="AddOtherItemContainer" button-text="Add Other Item">
                     <form-single name="AddOtherItemForm" transition="createItem" focus-field="itemTypeEnumId">
+                        <field name="currentScrollPosition" from="0"><default-field><hidden/></default-field></field>
                         <field name="orderId"><default-field><hidden/></default-field></field>
                         <field name="orderPartSeqId" from="orderPartInfo.orderPart.orderPartSeqId"><default-field><hidden/></default-field></field>
                         <field name="requireInventory"><default-field><hidden default-value="false"/></default-field></field>
@@ -1280,6 +1397,23 @@ along with this software (see the LICENSE.md file). If not, see
 
                         <field name="submitButton"><default-field title="Add"><submit/></default-field></field>
                     </form-single>
+                    <render-mode>
+                        <text type="any"><![CDATA[
+                            <script>
+                                window.setYScrollPosition_addOtherItem${orderPartSeqId} = function() {
+
+                                    document.getElementById("AddOtherItemForm_currentScrollPosition_"+(${orderPartSeqId}-1)).value = window.scrollY;
+
+                                }
+
+                                let inputF = document.getElementById("AddOtherItemForm_"+(${orderPartSeqId}-1)+"_submitButton_"+(${orderPartSeqId}-1));
+                                inputF.addEventListener("click", setYScrollPosition_addOtherItem${orderPartSeqId});
+
+
+
+                            </script>
+                        ]]></text>
+                    </render-mode>
                 </container-dialog>
 
                 <link url="../QuickItems" text="Quick Add Items"/>
@@ -1287,9 +1421,31 @@ along with this software (see the LICENSE.md file). If not, see
                 <link url="recalcOrderPartItemAmounts" text="Re-Calc Prices"
                         confirmation="Re-calculate price for each Item and reset to calculated price?"/>
 
+                <!-- TODO Test ideas to get the link type of button the scroll position parameter without breaking front end -->
+
+<!--                <label type='p id="calcsScrollP" name="calcsScrollP"' text="49"/>-->
+
+<!--                <form-single name="calcPrice" transition="updateOrderPart">-->
+<!--                    <field name="orderId"><default-field><hidden/></default-field></field>-->
+<!--                    <field name="orderPartSeqId" from="orderPart.orderPartSeqId"><default-field><hidden/></default-field></field>-->
+<!--                    <field name="disableShippingCalc"><conditional-field condition="orderPart.disableShippingCalc == 'Y'"><hidden default-value="N"/></conditional-field>-->
+<!--                            <conditional-field condition="orderPart.disableShippingCalc == 'N'"><hidden default-value="Y"/></conditional-field></field>-->
+<!--                    <field name="submit">-->
+<!--                        <conditional-field condition="orderPart.disableShippingCalc == 'Y'">-->
+<!--                            <submit type="danger" icon="fa fa-remove" text="Ship Calc"/>-->
+<!--                        </conditional-field>-->
+<!--                        <conditional-field condition="orderPart.disableShippingCalc == 'N'">-->
+<!--                            <submit type="success" icon="fa fa-check" text="Ship Calc"/>-->
+<!--                        </conditional-field>-->
+
+<!--                    </field>-->
+<!--                </form-single>-->
+
                 <link url="updateOrderPart" text="Ship Calc" btn-type="danger" icon="fa fa-remove"
-                        condition="orderPart.disableShippingCalc == 'Y'"
-                        parameter-map="[orderId:orderId, orderPartSeqId:orderPart.orderPartSeqId, disableShippingCalc:'N']"/>
+                                    condition="orderPart.disableShippingCalc == 'Y'"
+                                    parameter-map="[orderId:orderId, orderPartSeqId:orderPart.orderPartSeqId, disableShippingCalc:'N']"/>
+
+
                 <link url="updateOrderPart" text="Ship Calc" btn-type="success" icon="fa fa-check"
                         condition="orderPart.disableShippingCalc != 'Y'"
                         parameter-map="[orderId:orderId, orderPartSeqId:orderPart.orderPartSeqId, disableShippingCalc:'Y']"/>
@@ -1611,5 +1767,14 @@ along with this software (see the LICENSE.md file). If not, see
             </form-list>
         </widgets></section-iterate>
         <text type="html,vuet"><![CDATA[<script>$(function () { $('[data-toggle="popover"]').popover({ sanitize:false, html:true, trigger:"hover click" }); })</script>]]></text>
+        <render-mode>
+            <text type="any">
+                <![CDATA[
+                    <script>
+                        window.scroll(0,document.getElementById('scrollP').textContent);
+                    </script>
+                ]]>
+            </text>
+        </render-mode>
     </widgets>
 </screen>

@@ -30,7 +30,10 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="deletePackage"><service-call name="mantle.shipment.ShipmentServices.delete#ShipmentPackage"/>
         <default-response url="."/></transition>
     <transition name="updatePackageAndRouteSeg"><service-call name="mantle.shipment.ShipmentServices.update#ShipmentPackageAndRouteSeg"/>
-        <default-response url="."/></transition>
+        <default-response url=".">
+            <parameter name="previousScrollPosition" from="currentScrollPosition"/>
+        </default-response>
+    </transition>
     <transition name="updatePackageContent"><service-call name="mantle.shipment.ShipmentServices.update#ShipmentPackageContent"/>
         <default-response url="."/></transition>
     <transition name="createShipmentAutoPackages"><service-call name="mantle.shipment.ShipmentServices.create#ShipmentAutoPackages"/>
@@ -196,6 +199,9 @@ along with this software (see the LICENSE.md file). If not, see
                                 <!-- FILTER PASS THROUGH -->
                                 <field name="filterProductId"><default-field><hidden/></default-field></field>
 
+                                <!-- For keep scroll position -->
+                                <field name="currentScrollPosition" from="0"><default-field><hidden/></default-field></field>
+
                                 <field name="shipmentBoxTypeId"><default-field title="Box Type"><drop-down allow-empty="true">
                                     <list-options list="boxTypeList" key="${shipmentBoxTypeId}" text="${description}"/>
                                 </drop-down></default-field></field>
@@ -218,6 +224,18 @@ along with this software (see the LICENSE.md file). If not, see
 
                                 <field name="submitButton"><default-field title="Update"><submit/></default-field></field>
                             </form-single>
+                            <render-mode>
+                                <text type="any"><![CDATA[
+                                    <script>
+                                        window.setYScrollPosition_UpdatePackageForm${sectionEntryIndex} = function() {
+                                            document.getElementById("UpdatePackageForm_currentScrollPosition_${sectionEntryIndex}").value = window.scrollY;
+                                        }
+
+                                        let inputF = document.getElementById("UpdatePackageForm_${sectionEntryIndex}_submitButton_${sectionEntryIndex}");
+                                        inputF.addEventListener("click", setYScrollPosition_UpdatePackageForm${sectionEntryIndex});
+                                    </script>
+                                ]]></text>
+                            </render-mode>
                         </container-dialog>
 
                         <link url="requestShipmentLabels" text="Get Label"
