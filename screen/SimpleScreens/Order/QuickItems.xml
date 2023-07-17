@@ -176,7 +176,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <drop-down no-current-selected-key="">
                         <entity-options key="${enumId}" text="${description}">
                             <entity-find entity-name="moqui.basic.EnumAndGroup" list="itemTypeEnumList">
-                                <econdition field-name="enumId" from="['ItemDiscountAppease','ItemDiscount','ItemSupplierDiscount']"/>
+                                <econdition field-name="enumId" from="['ItemDiscountAppease','ItemDiscount','ItemSupplierDiscount','ItemCouponCredit']"/>
                                 <order-by field-name="description"/>
                             </entity-find>
                         </entity-options>
@@ -195,6 +195,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <option key="30" text="30%"/>
                             <option key="35" text="35%"/>
                             <option key="50" text="50%"/>
+                            <option key="100" text="100%"/>
                         </drop-down>
                     </default-field>
                 </field>
@@ -222,7 +223,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <drop-down no-current-selected-key="">
                         <entity-options key="${enumId}" text="${description}">
                             <entity-find entity-name="moqui.basic.EnumAndGroup" list="itemTypeEnumList">
-                                <econdition field-name="enumId" from="['ItemDiscountAppease','ItemDiscount','ItemSupplierDiscount']"/>
+                                <econdition field-name="enumId" from="['ItemDiscountAppease','ItemDiscount','ItemSupplierDiscount','ItemCouponCredit']"/>
                                 <order-by field-name="description"/>
                             </entity-find>
                         </entity-options>
@@ -244,6 +245,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <option key="30" text="30%"/>
                             <option key="35" text="35%"/>
                             <option key="50" text="50%"/>
+                            <option key="100" text="100%"/>
                         </drop-down>
                     </default-field>
                 </field>
